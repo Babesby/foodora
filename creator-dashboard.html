@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Creator Dashboard — FOODORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+  :root {
+    --bg:       #f6faf7;
+    --surface:  #ffffff;
+    --surface2: #eef5f0;
+    --border:   rgba(26,122,78,.13);
+    --jade:     #1a7a4e;
+    --jade-l:   #22a065;
+    --jade-dim: rgba(26,122,78,.1);
+    --forest:   #0d2b1e;
+    --gold:     #b8860b;
+    --gold-l:   #e4c46a;
+    --saffron:  #e07b00;
+    --spice:    #9b3a22;
+    --ink:      #0d2b1e;
+    --text:     #1a3025;
+    --dim:      #5a7060;
+    --font-d:   'Cormorant Garamond',serif;
+    --font-b:   'Josefin Sans',sans-serif;
+    --ease:     cubic-bezier(.22,1,.36,1);
+    --sidebar:  260px;
+  }
+
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{font-size:16px;overflow-x:hidden;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-weight:300;letter-spacing:.03em;min-height:100vh;}
+  img{max-width:100%;display:block;}a{text-decoration:none;color:inherit;}
+  button{font-family:var(--font-b);cursor:pointer;}
+  input,select,textarea{font-family:var(--font-b);}
+
+  .shell{display:flex;min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar);flex-shrink:0;background:var(--forest);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform .35s var(--ease);overflow:hidden;}
+  .sidebar-head{padding:1.6rem 1.4rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:.8rem;}
+  .sb-logo{font-family:var(--font-d);font-size:1.5rem;letter-spacing:.15em;color:var(--gold-l);}
+  .sb-logo span{font-style:italic;color:var(--jade-l);}
+  .sb-badge{font-size:.42rem;letter-spacing:.25em;text-transform:uppercase;background:var(--jade);color:#fff;padding:.2rem .55rem;margin-left:auto;white-space:nowrap;}
+  .sidebar-creator{padding:1rem 1.4rem;display:flex;align-items:center;gap:.8rem;border-bottom:1px solid rgba(255,255,255,.07);}
+  .sc-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(26,122,78,.5);flex-shrink:0;}
+  .sc-name{font-size:.72rem;color:rgba(230,245,235,.85);letter-spacing:.06em;line-height:1.4;}
+  .sc-type{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade-l);}
+  .sidebar-nav{flex:1;overflow-y:auto;padding:1rem 0;}
+  .nav-group-label{font-size:.47rem;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.22);padding:.7rem 1.4rem .3rem;}
+  .nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1.4rem;color:rgba(230,245,235,.45);font-size:.68rem;letter-spacing:.1em;transition:background .2s,color .2s;position:relative;border-left:2px solid transparent;}
+  .nav-item:hover{background:rgba(255,255,255,.04);color:rgba(230,245,235,.8);}
+  .nav-item.active{background:rgba(26,122,78,.15);color:var(--jade-l);border-left-color:var(--jade-l);}
+  .nav-icon{font-size:1rem;width:20px;text-align:center;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--spice);color:#fff;font-size:.45rem;padding:.15rem .5rem;letter-spacing:.1em;border-radius:10px;}
+  .sidebar-foot{padding:1rem 1.4rem;border-top:1px solid rgba(255,255,255,.07);}
+  .sb-plan{background:rgba(26,122,78,.12);border:1px solid rgba(26,122,78,.2);padding:.8rem 1rem;margin-bottom:.8rem;}
+  .sbp-label{font-size:.47rem;letter-spacing:.25em;text-transform:uppercase;color:var(--jade-l);margin-bottom:.3rem;}
+  .sbp-name{font-size:.7rem;color:rgba(230,245,235,.6);letter-spacing:.06em;}
+  .sb-logout{display:flex;align-items:center;gap:.6rem;font-size:.62rem;color:rgba(230,245,235,.3);letter-spacing:.1em;transition:color .2s;background:none;border:none;width:100%;text-align:left;padding:0;}
+  .sb-logout:hover{color:var(--spice);}
+
+  /* MAIN */
+  .main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column;}
+  .topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;gap:1rem;position:sticky;top:0;z-index:100;}
+  .topbar-menu{display:none;background:none;border:none;font-size:1.2rem;color:var(--dim);padding:.3rem;}
+  .topbar-page{font-family:var(--font-d);font-size:1.3rem;color:var(--ink);letter-spacing:.05em;}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:1rem;}
+  .tb-notify{position:relative;background:none;border:1px solid var(--border);width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--dim);transition:all .2s;}
+  .tb-notify:hover{border-color:var(--jade);color:var(--jade);}
+  .notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--spice);border-radius:50%;border:1.5px solid var(--surface);}
+
+  /* CONTENT */
+  .content{flex:1;padding:2rem;display:none;}
+  .content.active{display:block;}
+  .page-header{margin-bottom:2rem;}
+  .ph-greeting{font-size:.55rem;letter-spacing:.35em;text-transform:uppercase;color:var(--jade);margin-bottom:.4rem;}
+  .ph-title{font-family:var(--font-d);font-size:2rem;color:var(--ink);font-weight:300;line-height:1;}
+  .ph-sub{font-size:.65rem;color:var(--dim);letter-spacing:.08em;margin-top:.3rem;}
+
+  /* STATS */
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);padding:1.2rem 1.4rem;position:relative;overflow:hidden;}
+  .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+  .s-jade::after{background:var(--jade);}
+  .s-gold::after{background:var(--gold);}
+  .s-saffron::after{background:var(--saffron);}
+  .s-spice::after{background:var(--spice);}
+  .sc-label{font-size:.5rem;letter-spacing:.25em;text-transform:uppercase;color:var(--dim);margin-bottom:.6rem;}
+  .sc-value{font-family:var(--font-d);font-size:2.2rem;color:var(--ink);line-height:1;}
+  .sc-delta{font-size:.55rem;letter-spacing:.1em;margin-top:.4rem;}
+  .sc-delta.up{color:var(--jade);}
+
+  /* BLOCKS */
+  .section-block{background:var(--surface);border:1px solid var(--border);margin-bottom:1.5rem;}
+  .sb-head{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);}
+  .sb-head-title{font-family:var(--font-d);font-size:1.1rem;color:var(--ink);}
+  .sb-head-action{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade);background:none;border:none;transition:color .2s;}
+  .sb-head-action:hover{color:var(--forest);}
+
+  /* RECIPE CARDS */
+  .recipe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+  .recipe-card{background:var(--surface);padding:0;position:relative;overflow:hidden;transition:box-shadow .3s;}
+  .recipe-card:hover{box-shadow:0 4px 20px rgba(26,122,78,.1);z-index:2;}
+  .rc-img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--surface2);}
+  .rc-body{padding:1rem 1.1rem 1.2rem;}
+  .rc-cat{font-size:.47rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade);margin-bottom:.3rem;}
+  .rc-title{font-family:var(--font-d);font-size:1rem;color:var(--ink);line-height:1.2;margin-bottom:.4rem;}
+  .rc-meta{font-size:.55rem;color:var(--dim);letter-spacing:.08em;}
+  .rc-footer{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1.1rem;border-top:1px solid var(--border);}
+  .rc-price{font-family:var(--font-d);font-size:1.1rem;color:var(--ink);}
+  .rc-sales{font-size:.53rem;color:var(--jade);letter-spacing:.1em;}
+  .rc-actions{display:flex;gap:.4rem;}
+  .rc-btn{font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;padding:.28rem .65rem;border:1px solid var(--border);background:none;color:var(--dim);transition:all .2s;}
+  .rc-btn:hover{border-color:var(--jade);color:var(--jade);}
+  .rc-btn.pub{background:var(--jade);color:#fff;border-color:var(--jade);}
+  .rc-status-tag{position:absolute;top:.7rem;left:.7rem;font-size:.44rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .55rem;}
+  .t-live{background:rgba(26,122,78,.9);color:#fff;}
+  .t-draft{background:rgba(0,0,0,.5);color:rgba(255,255,255,.7);}
+  .t-free{background:rgba(184,134,11,.85);color:#fff;}
+
+  /* BOOKINGS */
+  .booking-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);}
+  .booking-item:last-child{border-bottom:none;}
+  .bi-date{text-align:center;background:var(--jade-dim);padding:.5rem .7rem;min-width:48px;flex-shrink:0;}
+  .bi-day{font-family:var(--font-d);font-size:1.4rem;color:var(--jade);line-height:1;}
+  .bi-mon{font-size:.45rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade);}
+  .bi-title{font-size:.7rem;color:var(--ink);letter-spacing:.05em;margin-bottom:.25rem;}
+  .bi-meta{font-size:.58rem;color:var(--dim);letter-spacing:.08em;}
+  .bi-amt{margin-left:auto;text-align:right;flex-shrink:0;}
+  .bi-price{font-family:var(--font-d);font-size:1.1rem;color:var(--ink);}
+  .bi-status{font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;margin-top:.2rem;}
+  .bs-confirmed{color:var(--jade);}
+  .bs-pending{color:var(--saffron);}
+
+  /* BLOG POSTS */
+  .blog-item{display:flex;align-items:center;gap:1rem;padding:.9rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);}
+  .blog-item:last-child{border-bottom:none;}
+  .bli-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .bli-dot.live{background:var(--jade);}
+  .bli-dot.draft{background:var(--dim);}
+  .bli-title{font-size:.7rem;color:var(--ink);letter-spacing:.05em;flex:1;}
+  .bli-type{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;padding:.2rem .55rem;border:1px solid var(--border);color:var(--dim);}
+  .bli-views{font-size:.55rem;color:var(--dim);letter-spacing:.08em;white-space:nowrap;}
+
+  /* PUBLISH FORM */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1.4rem;}
+  .fg-full{grid-column:1/-1;}
+  .f-label{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:.35rem;}
+  .f-input,.f-select,.f-textarea{width:100%;padding:.65rem .8rem;border:1px solid var(--border);background:var(--bg);font-size:.67rem;letter-spacing:.05em;color:var(--ink);outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+  .f-input:focus,.f-select:focus,.f-textarea:focus{border-color:var(--jade);}
+  .f-textarea{resize:vertical;min-height:80px;}
+  .btn-jade{background:var(--jade);color:#fff;border:none;padding:.7rem 1.6rem;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;transition:background .3s;}
+  .btn-jade:hover{background:var(--forest);}
+  .btn-ghost{background:none;border:1px solid var(--border);color:var(--dim);padding:.7rem 1.6rem;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;transition:all .25s;}
+  .btn-ghost:hover{border-color:var(--jade);color:var(--jade);}
+
+  /* EARN BREAKDOWN */
+  .earn-row{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);}
+  .earn-row:last-child{border-bottom:none;}
+  .er-type{display:flex;align-items:center;gap:.7rem;}
+  .er-icon{font-size:.9rem;}
+  .er-label{font-size:.63rem;color:var(--text);letter-spacing:.05em;}
+  .er-sub{font-size:.53rem;color:var(--dim);letter-spacing:.08em;margin-top:.1rem;}
+  .er-amt{font-family:var(--font-d);font-size:1.2rem;color:var(--jade);}
+  .er-pct{font-size:.52rem;color:var(--dim);letter-spacing:.1em;margin-top:.1rem;text-align:right;}
+
+  /* PAYOUT CARD */
+  .payout-card{background:var(--forest);padding:1.8rem;color:#f0f7f3;margin-bottom:1.5rem;}
+  .pc-label{font-size:.5rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(230,245,235,.4);margin-bottom:.5rem;}
+  .pc-amount{font-family:var(--font-d);font-size:2.8rem;color:var(--jade-l);margin-bottom:.4rem;}
+  .pc-sub{font-size:.58rem;color:rgba(230,245,235,.4);letter-spacing:.1em;margin-bottom:1.5rem;}
+  .pc-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--jade);color:#fff;border:none;padding:.75rem 1.8rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;transition:background .3s;}
+  .pc-btn:hover{background:var(--jade-l);}
+
+  /* SETTINGS */
+  .ss-title{font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--jade);padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);}
+  .ss-body{padding:1.4rem;}
+  .ss-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(26,122,78,.07);}
+  .ss-row:last-child{border-bottom:none;}
+  .ssr-label{font-size:.65rem;color:var(--ink);letter-spacing:.05em;}
+  .ssr-sub{font-size:.55rem;color:var(--dim);letter-spacing:.07em;margin-top:.1rem;}
+  .toggle-switch{width:36px;height:20px;background:var(--jade);border-radius:10px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+  .toggle-switch.off{background:rgba(0,0,0,.15);}
+  .toggle-knob{position:absolute;top:3px;left:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .3s;}
+  .toggle-switch:not(.off) .toggle-knob{transform:translateX(16px);}
+
+  /* TWO COL */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+
+  /* CHART */
+  .chart-wrap{padding:1.4rem;}
+  .bar-chart{display:flex;align-items:flex-end;gap:.5rem;height:80px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+  .bar{width:100%;background:rgba(26,122,78,.12);border-top:2px solid var(--jade);transition:height .6s var(--ease);}
+  .bar-day{font-size:.47rem;color:var(--dim);letter-spacing:.1em;}
+
+  /* OVERLAY & RESPONSIVE */
+  .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:190;}
+  .sidebar-overlay.show{display:block;}
+
+  @media(max-width:1100px){.stats-row{grid-template-columns:1fr 1fr;}.recipe-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:900px){:root{--sidebar:0px;}.sidebar{transform:translateX(-260px);width:260px;}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}.topbar-menu{display:flex;}.two-col{grid-template-columns:1fr;}}
+  @media(max-width:600px){.stats-row{grid-template-columns:1fr 1fr;}.content{padding:1rem;}.recipe-grid{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}.fg-full{grid-column:1;}}
+  @media(max-width:420px){.stats-row{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+<div id="toast" style="position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--jade);color:#fff;padding:.8rem 2rem;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .3s,transform .3s;z-index:9000;pointer-events:none;"></div>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="sb-logo">F<span>oo</span>dora</div>
+    <span class="sb-badge">Creator</span>
+  </div>
+  <div class="sidebar-creator">
+    <img class="sc-avatar" src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=80&q=80" alt="Creator"/>
+    <div>
+      <div class="sc-name">Chef Kwame Asante</div>
+      <div class="sc-type">Chef · Recipe Creator</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Dashboard</div>
+    <a class="nav-item active" href="#" data-page="overview"><span class="nav-icon">📊</span> Overview</a>
+    <a class="nav-item" href="#" data-page="recipes"><span class="nav-icon">📖</span> My Recipes</a>
+    <a class="nav-item" href="#" data-page="bookings"><span class="nav-icon">📅</span> Bookings<span class="nav-badge">2</span></a>
+    <a class="nav-item" href="#" data-page="blog"><span class="nav-icon">✍️</span> Blog Posts</a>
+    <div class="nav-group-label">Money</div>
+    <a class="nav-item" href="#" data-page="earnings"><span class="nav-icon">💰</span> Earnings</a>
+    <div class="nav-group-label">Account</div>
+    <a class="nav-item" href="#" data-page="profile"><span class="nav-icon">👤</span> Profile</a>
+    <a class="nav-item" href="#" data-page="settings"><span class="nav-icon">⚙️</span> Settings</a>
+    <a class="nav-item" href="creator.html"><span class="nav-icon">🏠</span> Back to Site</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="sb-plan"><div class="sbp-label">Current Plan</div><div class="sbp-name">Creator Pro · GH₵ 79/mo</div></div>
+    <button class="sb-logout"><span>⬅</span> Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <button class="topbar-menu" id="menu-btn" onclick="openSidebar()">☰</button>
+    <div class="topbar-page" id="topbar-title">Overview</div>
+    <div class="topbar-right">
+      <button class="tb-notify" onclick="navTo('settings')" title="Notifications">🔔<div class="notif-dot"></div></button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="content active" id="page-overview">
+    <div class="page-header">
+      <div class="ph-greeting">Your creative dashboard</div>
+      <div class="ph-title">Chef Kwame Asante</div>
+      <div class="ph-sub" style="margin-top:.5rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;">
+        <span style="font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;background:rgba(26,122,78,.1);color:var(--jade);border:1px solid rgba(26,122,78,.25);padding:.2rem .6rem;display:inline-flex;align-items:center;gap:.3rem;">✓ Verified Creator</span>
+        <span style="font-size:.58rem;color:var(--dim);">Chef · Accra · Creator Pro</span>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card s-jade"><div class="sc-label">This Month Revenue</div><div class="sc-value">GH₵ 4,840</div><div class="sc-delta up">↑ 31% vs last month</div></div>
+      <div class="stat-card s-gold"><div class="sc-label">Recipe Sales</div><div class="sc-value">138</div><div class="sc-delta up">↑ 22 new this week</div></div>
+      <div class="stat-card s-saffron"><div class="sc-label">Upcoming Bookings</div><div class="sc-value">4</div><div class="sc-delta up">Next: Feb 24</div></div>
+      <div class="stat-card s-spice"><div class="sc-label">Blog Subscribers</div><div class="sc-value">280</div><div class="sc-delta up">↑ 18 new</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="section-block">
+        <div class="sb-head"><div class="sb-head-title">Revenue This Week</div></div>
+        <div class="chart-wrap"><div class="bar-chart" id="week-chart"></div></div>
+      </div>
+      <div class="section-block">
+        <div class="sb-head"><div class="sb-head-title">Top Performing Recipes</div><button class="sb-head-action" onclick="navTo('recipes')">View All →</button></div>
+        <div id="top-recipes-list"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="section-block">
+        <div class="sb-head"><div class="sb-head-title">Next Bookings</div><button class="sb-head-action" onclick="navTo('bookings')">View All →</button></div>
+        <div id="overview-bookings"></div>
+      </div>
+      <div class="section-block">
+        <div class="sb-head"><div class="sb-head-title">Earnings Breakdown</div></div>
+        <div>
+          <div class="earn-row"><div class="er-type"><div class="er-icon">📖</div><div><div class="er-label">Recipe Sales</div><div class="er-sub">138 sales × avg GH₵ 28</div></div></div><div style="text-align:right"><div class="er-amt">GH₵ 3,234</div><div class="er-pct">85% kept</div></div></div>
+          <div class="earn-row"><div class="er-type"><div class="er-icon">📅</div><div><div class="er-label">Bookings</div><div class="er-sub">2 events this month</div></div></div><div style="text-align:right"><div class="er-amt">GH₵ 1,408</div><div class="er-pct">88% kept</div></div></div>
+          <div class="earn-row"><div class="er-type"><div class="er-icon">✍️</div><div><div class="er-label">Blog Subscriptions</div><div class="er-sub">280 × GH₵ 7</div></div></div><div style="text-align:right"><div class="er-amt">GH₵ 1,960</div><div class="er-pct">88% kept</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPES -->
+  <div class="content" id="page-recipes">
+    <div class="page-header">
+      <div class="ph-greeting">Your intellectual property</div>
+      <div class="ph-title">My Recipes</div>
+      <div class="ph-sub">Publish, price and manage your recipe catalogue</div>
+    </div>
+
+    <!-- ADD RECIPE -->
+    <div class="section-block" style="margin-bottom:1.5rem;">
+      <div class="sb-head"><div class="sb-head-title">Publish a New Recipe</div></div>
+      <div class="form-grid">
+        <div><label class="f-label">Recipe Title</label><input class="f-input" id="r-title" placeholder="e.g. The Perfect Jollof Rice"/></div>
+        <div><label class="f-label">Price (GH₵) — 0 for free</label><input class="f-input" type="number" id="r-price" placeholder="e.g. 35"/></div>
+        <div><label class="f-label">Category</label><select class="f-select" id="r-cat"><option value="">Select...</option><option>Ghanaian Classics</option><option>Soups & Stews</option><option>Grills & Street Food</option><option>Desserts & Pastry</option><option>Vegan</option><option>Fermented Foods</option><option>Drinks</option></select></div>
+        <div><label class="f-label">Servings</label><input class="f-input" type="number" id="r-servings" placeholder="e.g. 4"/></div>
+        <div class="fg-full"><label class="f-label">Description</label><textarea class="f-textarea" id="r-desc" placeholder="What makes this recipe worth buying?"></textarea></div>
+        <div class="fg-full" style="display:flex;gap:.8rem;flex-wrap:wrap;">
+          <button class="btn-jade" onclick="addRecipe()">Publish Recipe →</button>
+          <button class="btn-ghost" onclick="saveRecipeDraft()">Save as Draft</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sb-head"><div class="sb-head-title">My Catalogue (<span id="recipe-count">6</span>)</div></div>
+      <div class="recipe-grid" id="recipe-grid"></div>
+    </div>
+  </div>
+
+  <!-- BOOKINGS -->
+  <div class="content" id="page-bookings">
+    <div class="page-header">
+      <div class="ph-greeting">Your calendar</div>
+      <div class="ph-title">Bookings</div>
+      <div class="ph-sub">Manage private chef engagements, classes and events</div>
+    </div>
+
+    <!-- Set Availability -->
+    <div class="section-block" style="margin-bottom:1.5rem;">
+      <div class="sb-head"><div class="sb-head-title">Add Booking Slot</div></div>
+      <div class="form-grid">
+        <div><label class="f-label">Service Type</label><select class="f-select" id="bk-type"><option>Private Dining</option><option>Cooking Class</option><option>Corporate Catering</option><option>Pop-up Event</option></select></div>
+        <div><label class="f-label">Date</label><input class="f-input" type="date" id="bk-date"/></div>
+        <div><label class="f-label">Rate (GH₵)</label><input class="f-input" type="number" id="bk-rate" placeholder="e.g. 800"/></div>
+        <div><label class="f-label">Max Guests</label><input class="f-input" type="number" id="bk-guests" placeholder="e.g. 12"/></div>
+        <div class="fg-full"><button class="btn-jade" onclick="addBookingSlot()">Open This Slot →</button></div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sb-head"><div class="sb-head-title">Confirmed Bookings</div></div>
+      <div id="bookings-list"></div>
+    </div>
+  </div>
+
+  <!-- BLOG -->
+  <div class="content" id="page-blog">
+    <div class="page-header">
+      <div class="ph-greeting">Your voice</div>
+      <div class="ph-title">Blog Posts</div>
+      <div class="ph-sub">Publish free or premium content for your audience</div>
+    </div>
+
+    <div class="section-block" style="margin-bottom:1.5rem;">
+      <div class="sb-head"><div class="sb-head-title">Write a New Post</div></div>
+      <div class="form-grid">
+        <div class="fg-full"><label class="f-label">Title</label><input class="f-input" id="blog-title" placeholder="e.g. The Science of Perfect Jollof"/></div>
+        <div><label class="f-label">Access</label><select class="f-select" id="blog-access"><option value="free">Free — public</option><option value="paid">Paid — subscribers only</option></select></div>
+        <div><label class="f-label">Category</label><select class="f-select" id="blog-cat"><option>Food Culture</option><option>Recipe Stories</option><option>Chef Notes</option><option>Farm to Table</option><option>Technique</option></select></div>
+        <div class="fg-full"><label class="f-label">Content (summary)</label><textarea class="f-textarea" id="blog-body" placeholder="Write your post content here..."></textarea></div>
+        <div class="fg-full" style="display:flex;gap:.8rem;flex-wrap:wrap;">
+          <button class="btn-jade" onclick="publishPost()">Publish Post →</button>
+          <button class="btn-ghost" onclick="savePostDraft()">Save Draft</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <div class="sb-head"><div class="sb-head-title">All Posts</div></div>
+      <div id="blog-list"></div>
+    </div>
+  </div>
+
+  <!-- EARNINGS -->
+  <div class="content" id="page-earnings">
+    <div class="page-header">
+      <div class="ph-greeting">What your craft has earned</div>
+      <div class="ph-title">Earnings</div>
+    </div>
+
+    <div class="payout-card">
+      <div class="pc-label">Available to Withdraw</div>
+      <div class="pc-amount">GH₵ 3,420</div>
+      <div class="pc-sub">Last payout: Feb 15, 2026 · GH₵ 2,100 via MTN Mobile Money</div>
+      <button class="pc-btn" onclick="requestPayout()">Request Payout →</button>
+    </div>
+
+    <div class="stats-row" style="margin-bottom:1.5rem;">
+      <div class="stat-card s-jade"><div class="sc-label">February Total</div><div class="sc-value">GH₵ 4,840</div><div class="sc-delta up">↑ 31%</div></div>
+      <div class="stat-card s-gold"><div class="sc-label">Recipe Revenue</div><div class="sc-value">GH₵ 3,234</div><div class="sc-delta up">138 sales</div></div>
+      <div class="stat-card s-saffron"><div class="sc-label">Booking Revenue</div><div class="sc-value">GH₵ 1,408</div><div class="sc-delta up">2 events</div></div>
+      <div class="stat-card" style="border:1px solid var(--border);"><div class="sc-label" style="border-bottom:0;"></div><div class="sc-label">Platform Fee (12%)</div><div class="sc-value" style="color:var(--dim);">GH₵ 581</div><div class="sc-delta" style="color:var(--dim);">Pro rate applied</div></div>
+    </div>
+
+    <div class="section-block">
+      <div class="sb-head"><div class="sb-head-title">Payout History</div></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);"><div><div style="font-size:.65rem;color:var(--ink);">Feb 15, 2026</div><div style="font-size:.54rem;color:var(--dim);margin-top:.1rem;">REF: FDCRT-0215-001</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:1.1rem;color:var(--jade);">GH₵ 2,100</div><div style="font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--jade);background:rgba(26,122,78,.1);padding:.2rem .5rem;display:inline-block;margin-top:.2rem;">Settled</div></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);"><div><div style="font-size:.65rem;color:var(--ink);">Feb 01, 2026</div><div style="font-size:.54rem;color:var(--dim);margin-top:.1rem;">REF: FDCRT-0201-001</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:1.1rem;color:var(--jade);">GH₵ 1,680</div><div style="font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--jade);background:rgba(26,122,78,.1);padding:.2rem .5rem;display:inline-block;margin-top:.2rem;">Settled</div></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.4rem;"><div><div style="font-size:.65rem;color:var(--ink);">Jan 15, 2026</div><div style="font-size:.54rem;color:var(--dim);margin-top:.1rem;">REF: FDCRT-0115-001</div></div><div style="text-align:right;"><div style="font-family:var(--font-d);font-size:1.1rem;color:var(--jade);">GH₵ 920</div><div style="font-size:.48rem;letter-spacing:.15em;text-transform:uppercase;color:var(--jade);background:rgba(26,122,78,.1);padding:.2rem .5rem;display:inline-block;margin-top:.2rem;">Settled</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div class="content" id="page-profile">
+    <div class="page-header"><div class="ph-greeting">Your public presence</div><div class="ph-title">Profile</div></div>
+    <div class="section-block">
+      <div class="ss-title">Public Profile</div>
+      <div class="ss-body">
+        <div class="form-grid" style="padding:0;">
+          <div><label class="f-label">Display Name</label><input class="f-input" value="Chef Kwame Asante"/></div>
+          <div><label class="f-label">Creator Type</label><select class="f-select"><option>Chef</option><option>Food Blogger</option><option>Farmer</option><option>Nutritionist</option></select></div>
+          <div><label class="f-label">Email</label><input class="f-input" type="email" value="kwame@foodora.gh"/></div>
+          <div><label class="f-label">Phone</label><input class="f-input" value="+233 24 000 0000"/></div>
+          <div class="fg-full"><label class="f-label">Bio</label><textarea class="f-textarea">18 years behind the stove, 3 continents, and one unwavering obsession: the smokiness of a proper tomato base. My family Jollof recipe has been called the most important dish in West Africa.</textarea></div>
+          <div><label class="f-label">City</label><input class="f-input" value="Accra, Greater Accra"/></div>
+          <div><label class="f-label">Speciality</label><input class="f-input" value="Ghanaian Cuisine, Fermentation"/></div>
+          <div class="fg-full"><button class="btn-jade" onclick="showToast('Profile updated ✓')">Save Profile</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="content" id="page-settings">
+    <div class="page-header"><div class="ph-greeting">Account</div><div class="ph-title">Settings</div></div>
+    <div class="section-block" style="margin-bottom:1.5rem;">
+      <div class="ss-title">Notification Preferences</div>
+      <div class="ss-body">
+        <div class="ss-row"><div><div class="ssr-label">New Booking Request</div><div class="ssr-sub">Alert when a client requests a booking</div></div><div class="toggle-switch" onclick="this.classList.toggle('off')"><div class="toggle-knob"></div></div></div>
+        <div class="ss-row"><div><div class="ssr-label">Recipe Sale</div><div class="ssr-sub">Notify on every recipe purchase</div></div><div class="toggle-switch" onclick="this.classList.toggle('off')"><div class="toggle-knob"></div></div></div>
+        <div class="ss-row"><div><div class="ssr-label">New Subscriber</div><div class="ssr-sub">Alert when someone subscribes to your blog</div></div><div class="toggle-switch off" onclick="this.classList.toggle('off')"><div class="toggle-knob"></div></div></div>
+        <div class="ss-row"><div><div class="ssr-label">Payout Confirmation</div><div class="ssr-sub">Notify when funds are sent</div></div><div class="toggle-switch" onclick="this.classList.toggle('off')"><div class="toggle-knob"></div></div></div>
+      </div>
+    </div>
+    <div class="section-block" style="margin-bottom:1.5rem;">
+      <div class="ss-title">Subscription Plan</div>
+      <div class="ss-body"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;"><div><div class="ssr-label">Creator Pro</div><div class="ssr-sub">GH₵ 79 / month · Renews March 15, 2026</div></div><button class="btn-ghost" onclick="showToast('Redirecting to plan management...')">Manage Plan</button></div></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+/* NAVIGATION */
+const pages = ['overview','recipes','bookings','blog','earnings','profile','settings'];
+const pageNames = {overview:'Overview',recipes:'My Recipes',bookings:'Bookings',blog:'Blog Posts',earnings:'Earnings',profile:'Profile',settings:'Settings'};
+
+function navTo(page) {
+  pages.forEach(p => document.getElementById('page-'+p).classList.toggle('active', p===page));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page===page));
+  document.getElementById('topbar-title').textContent = pageNames[page]||page;
+  closeSidebar(); window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(n => n.addEventListener('click', e => { e.preventDefault(); navTo(n.dataset.page); }));
+
+function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sb-overlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sb-overlay').classList.remove('show'); }
+
+/* RECIPES DATA */
+let RECIPES = [
+  {id:1,title:'The Perfect Jollof Rice',cat:'Ghanaian Classics',price:'GH₵ 35',sales:42,status:'live',img:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&q=80'},
+  {id:2,title:'Palm Nut Soup — The Full Method',cat:'Soups & Stews',price:'GH₵ 28',sales:31,status:'live',img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=300&q=80'},
+  {id:3,title:'Dawadawa Fermented Stew',cat:'Fermented Foods',price:'Free',sales:88,status:'free',img:'https://images.unsplash.com/photo-1600335895229-6e75511892c8?w=300&q=80'},
+  {id:4,title:'Kelewele Ice Cream',cat:'Desserts & Pastry',price:'GH₵ 45',sales:19,status:'live',img:'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=300&q=80'},
+  {id:5,title:'Banku Making Guide',cat:'Ghanaian Classics',price:'GH₵ 22',sales:0,status:'draft',img:'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=300&q=80'},
+  {id:6,title:'Groundnut Soup Secrets',cat:'Soups & Stews',price:'GH₵ 30',sales:15,status:'live',img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&q=80'},
+];
+
+function renderRecipes() {
+  document.getElementById('recipe-count').textContent = RECIPES.length;
+  const stMap = {live:'t-live',draft:'t-draft',free:'t-free'};
+  const stLabel = {live:'Live',draft:'Draft',free:'Free'};
+  document.getElementById('recipe-grid').innerHTML = RECIPES.map(r => `
+    <div class="recipe-card">
+      <img class="rc-img" src="${r.img}" alt="${r.title}" onerror="this.style.background='var(--surface2)'"/>
+      <span class="rc-status-tag ${stMap[r.status]}">${stLabel[r.status]}</span>
+      <div class="rc-body">
+        <div class="rc-cat">${r.cat}</div>
+        <div class="rc-title">${r.title}</div>
+        <div class="rc-meta">${r.sales} sales</div>
+      </div>
+      <div class="rc-footer">
+        <div class="rc-price">${r.price}</div>
+        <div class="rc-actions">
+          ${r.status==='draft'?`<button class="rc-btn pub" onclick="publishRecipe(${r.id})">Publish</button>`:`<button class="rc-btn" onclick="showToast('Editing: ${r.title}')">Edit</button>`}
+        </div>
+      </div>
+    </div>`).join('');
+  // top recipes for overview
+  const top = [...RECIPES].filter(r=>r.sales>0).sort((a,b)=>b.sales-a.sales).slice(0,3);
+  const el = document.getElementById('top-recipes-list');
+  if(el) el.innerHTML = top.map(r=>`
+    <div style="display:flex;align-items:center;gap:.9rem;padding:.8rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);">
+      <img style="width:36px;height:36px;object-fit:cover;" src="${r.img}" alt="${r.title}"/>
+      <div style="flex:1;"><div style="font-size:.68rem;color:var(--ink);">${r.title}</div><div style="font-size:.54rem;color:var(--dim);margin-top:.1rem;">${r.sales} sales</div></div>
+      <div style="font-family:var(--font-d);font-size:1rem;color:var(--jade);">${r.price}</div>
+    </div>`).join('');
+}
+
+function addRecipe() {
+  const title = document.getElementById('r-title').value.trim();
+  const price = document.getElementById('r-price').value.trim();
+  const cat = document.getElementById('r-cat').value;
+  if (!title || !cat) { showToast('Please enter a title and category'); return; }
+  const imgs = ['https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&q=80','https://images.unsplash.com/photo-1547592180-85f173990554?w=300&q=80'];
+  RECIPES.push({id:Date.now(),title,cat,price:price?'GH₵ '+price:'Free',sales:0,status:'live',img:imgs[RECIPES.length%imgs.length]});
+  renderRecipes(); ['r-title','r-price','r-servings','r-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('r-cat').value='';
+  showToast(title + ' published ✓');
+}
+function saveRecipeDraft() { showToast('Recipe saved as draft'); }
+function publishRecipe(id) { const r=RECIPES.find(x=>x.id===id); if(r){r.status='live';renderRecipes();showToast(r.title+' is now live ✓');} }
+
+/* BOOKINGS DATA */
+let BOOKINGS = [
+  {id:1,type:'Private Dining',date:'24',month:'Feb',client:'Nana Asante',guests:8,amount:'GH₵ 1,200',status:'confirmed'},
+  {id:2,type:'Cooking Class',date:'01',month:'Mar',client:'Accra Foodies Club',guests:12,amount:'GH₵ 800',status:'confirmed'},
+  {id:3,type:'Corporate Catering',date:'08',month:'Mar',client:'TechHub Ghana',guests:50,amount:'GH₵ 3,500',status:'pending'},
+  {id:4,type:'Pop-up Event',date:'15',month:'Mar',client:'Labadi Beach Hotel',guests:80,amount:'GH₵ 4,200',status:'pending'},
+];
+
+function renderBookings() {
+  const el = document.getElementById('bookings-list');
+  if(el) el.innerHTML = BOOKINGS.map(b=>`
+    <div class="booking-item">
+      <div class="bi-date"><div class="bi-day">${b.date}</div><div class="bi-mon">${b.month}</div></div>
+      <div style="flex:1;"><div class="bi-title">${b.type}</div><div class="bi-meta">${b.client} · ${b.guests} guests</div></div>
+      <div class="bi-amt"><div class="bi-price">${b.amount}</div><div class="bi-status ${b.status==='confirmed'?'bs-confirmed':'bs-pending'}">${b.status}</div></div>
+    </div>`).join('');
+  const ob = document.getElementById('overview-bookings');
+  if(ob) ob.innerHTML = BOOKINGS.slice(0,3).map(b=>`
+    <div style="display:flex;align-items:center;gap:.9rem;padding:.8rem 1.4rem;border-bottom:1px solid rgba(26,122,78,.07);">
+      <div style="text-align:center;background:var(--jade-dim);padding:.4rem .6rem;min-width:40px;"><div style="font-family:var(--font-d);font-size:1.2rem;color:var(--jade);line-height:1;">${b.date}</div><div style="font-size:.43rem;letter-spacing:.15em;text-transform:uppercase;color:var(--jade);">${b.month}</div></div>
+      <div style="flex:1;"><div style="font-size:.67rem;color:var(--ink);">${b.type}</div><div style="font-size:.55rem;color:var(--dim);margin-top:.1rem;">${b.client}</div></div>
+      <div style="font-family:var(--font-d);font-size:1rem;color:var(--jade);">${b.amount}</div>
+    </div>`).join('');
+}
+
+function addBookingSlot() {
+  const type = document.getElementById('bk-type').value;
+  const date = document.getElementById('bk-date').value;
+  if(!date) { showToast('Please select a date'); return; }
+  showToast(type + ' slot opened for ' + date + ' ✓');
+}
+
+/* BLOG DATA */
+let POSTS = [
+  {id:1,title:'Why Ghanaian Food Is Having Its Global Moment',access:'free',cat:'Food Culture',views:'3.2k',status:'live'},
+  {id:2,title:'The Science of Perfect Jollof',access:'paid',cat:'Technique',views:'1.8k',status:'live'},
+  {id:3,title:'My Grandmother\'s Groundnut Soup — Annotated',access:'free',cat:'Recipe Stories',views:'2.1k',status:'live'},
+  {id:4,title:'The Fermentation Files — Vol. 1',access:'paid',cat:'Fermented Foods',views:'890',status:'live'},
+  {id:5,title:'Kelewele Ice Cream: The Process',access:'paid',cat:'Technique',views:'—',status:'draft'},
+];
+
+function renderBlog() {
+  const el = document.getElementById('blog-list');
+  if(!el) return;
+  el.innerHTML = POSTS.map(p=>`
+    <div class="blog-item">
+      <div class="bli-dot ${p.status==='live'?'live':'draft'}"></div>
+      <div class="bli-title">${p.title}</div>
+      <span class="bli-type">${p.access==='paid'?'Paid':'Free'}</span>
+      <div class="bli-views">${p.views} views</div>
+    </div>`).join('');
+}
+
+function publishPost() {
+  const title = document.getElementById('blog-title').value.trim();
+  const access = document.getElementById('blog-access').value;
+  const cat = document.getElementById('blog-cat').value;
+  if(!title) { showToast('Please enter a post title'); return; }
+  POSTS.unshift({id:Date.now(),title,access,cat,views:'0',status:'live'});
+  renderBlog();
+  document.getElementById('blog-title').value='';
+  document.getElementById('blog-body').value='';
+  showToast(title + ' published ✓');
+}
+function savePostDraft() { showToast('Post saved as draft'); }
+
+/* CHART */
+function renderChart() {
+  const data=[{day:'Mon',val:580},{day:'Tue',val:920},{day:'Wed',val:420},{day:'Thu',val:1100},{day:'Fri',val:880},{day:'Sat',val:1350},{day:'Sun',val:760}];
+  const max=Math.max(...data.map(d=>d.val));
+  const el=document.getElementById('week-chart');
+  if(el) el.innerHTML=data.map(d=>`<div class="bar-col"><div class="bar" style="height:${(d.val/max)*100}%"></div><div class="bar-day">${d.day}</div></div>`).join('');
+}
+
+function requestPayout() { showToast('Payout request submitted. Settles within 24 hours ✓'); }
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},3000);
+}
+
+/* INIT */
+renderRecipes();
+renderBookings();
+renderBlog();
+renderChart();
+</script>
+</body>
+</html>

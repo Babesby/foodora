@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Journal — FOODORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Josefin+Sans:wght@100;300;400&family=Playfair+Display:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet"/>
+  <style>
+  :root{
+    --void:#ffffff; --deep:#f7f5f0; --aura:#f0ece0; --parchment:#faf8f3;
+    --gold:#a0722a; --jade:#1a7a4e; --jade-dim:#0f5535;
+    --spice:#8b3a2c; --saffron:#c87010;
+    --cream:#1a1208; --text:#2a2018; --text-dim:#7a6a50;
+    --border:rgba(160,114,42,.16); --border-soft:rgba(160,114,42,.09);
+    --font-disp:'Cormorant Garamond',serif;
+    --font-body:'Josefin Sans',sans-serif;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;min-width:0;}
+  html{scroll-behavior:smooth;font-size:16px;overflow-x:hidden;}
+  body{background:var(--void);color:var(--text);font-family:var(--font-body);font-weight:300;letter-spacing:.04em;cursor:none;overflow-x:hidden;}
+  img{max-width:100%;display:block;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:var(--font-body);cursor:none;}
+
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.28;pointer-events:none;z-index:1;}
+  .wrapper{position:relative;z-index:2;}
+
+  /* CURSOR */
+  #cursor{width:7px;height:7px;background:var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:multiply;}
+  #cursor-ring{width:34px;height:34px;border:1px solid rgba(160,114,42,.3);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform .18s ease,width .2s,height .2s,border-color .2s;}
+  body:has(a:hover) #cursor-ring,body:has(button:hover) #cursor-ring{width:52px;height:52px;border-color:var(--gold);}
+  @media(max-width:768px){#cursor,#cursor-ring{display:none;}body{cursor:auto;}}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:72px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid transparent;transition:background .5s,border-color .5s;}
+  nav.scrolled{background:rgba(255,255,255,.95);border-color:var(--border);backdrop-filter:blur(20px);box-shadow:0 2px 24px rgba(160,114,42,.06);}
+  .nav-logo{font-family:var(--font-disp);font-size:1.7rem;font-weight:300;letter-spacing:.18em;color:var(--gold);}
+  .nav-logo span{font-style:italic;color:var(--jade);}
+  .nav-links{display:flex;align-items:center;gap:2.5rem;list-style:none;}
+  .nav-links a{color:var(--text-dim);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;transition:color .3s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--gold);}
+  .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+  .nav-cta{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.55rem 1.4rem;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;transition:background .3s,color .3s;}
+  .nav-cta:hover{background:var(--gold);color:#fff;}
+  .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:4px;}
+  .hamburger span{display:block;width:24px;height:1px;background:var(--gold);transition:transform .3s,opacity .3s;}
+  .hamburger.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+  .mobile-menu{display:none;position:fixed;inset:0;top:72px;background:rgba(255,255,255,.97);backdrop-filter:blur(30px);z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:2rem;opacity:0;pointer-events:none;transition:opacity .4s;}
+  .mobile-menu.open{display:flex;opacity:1;pointer-events:all;}
+  .mobile-menu a{font-family:var(--font-disp);font-size:2rem;color:var(--cream);letter-spacing:.1em;transition:color .3s;}
+  .mobile-menu a:hover{color:var(--gold);}
+  @media(max-width:900px){.nav-links,.nav-cta{display:none;}.hamburger{display:flex;}}
+
+  /* MASTHEAD */
+  .masthead{min-height:100vh;padding-top:72px;display:grid;grid-template-rows:auto 1fr;background:var(--parchment);border-bottom:1px solid var(--border);overflow:hidden;}
+  .journal-strip{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 5vw;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.5rem;}
+  .js-title{font-family:var(--font-disp);font-size:.6rem;letter-spacing:.55em;text-transform:uppercase;color:var(--text-dim);}
+  .js-date{font-size:.56rem;letter-spacing:.25em;text-transform:uppercase;color:var(--text-dim);}
+  .js-issue{font-size:.56rem;letter-spacing:.25em;text-transform:uppercase;color:var(--spice);}
+  .cover-grid{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 72px - 56px);}
+  .cover-left{display:flex;flex-direction:column;justify-content:center;padding:5vw;border-right:1px solid var(--border);}
+  .cover-kicker{font-size:.5rem;letter-spacing:.5em;text-transform:uppercase;color:var(--spice);margin-bottom:1.5rem;display:flex;align-items:center;gap:.8rem;}
+  .cover-kicker::before{content:'';width:20px;height:1px;background:var(--spice);}
+  .cover-headline{font-family:var(--font-disp);font-size:clamp(2.8rem,5.5vw,6rem);font-weight:300;line-height:.92;color:var(--cream);margin-bottom:1.5rem;}
+  .cover-headline em{font-style:italic;color:var(--gold);}
+  .cover-deck{font-size:.72rem;color:var(--text-dim);line-height:2.2;letter-spacing:.09em;max-width:380px;margin-bottom:2.5rem;border-left:2px solid var(--gold);padding-left:1.4rem;}
+  .cover-author{display:flex;align-items:center;gap:.9rem;margin-bottom:2.5rem;}
+  .cover-author-img{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid var(--gold);flex-shrink:0;}
+  .cover-author-img img{width:100%;height:100%;object-fit:cover;}
+  .cover-author-name{font-family:var(--font-disp);font-size:.9rem;color:var(--cream);}
+  .cover-author-role{font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-top:.1rem;}
+  .cover-read-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--gold);color:#fff;border:none;padding:.85rem 2rem;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;transition:background .3s;}
+  .cover-read-btn:hover{background:#7a5520;}
+  .cover-right{position:relative;overflow:hidden;background:var(--cream);}
+  .cover-right img{width:100%;height:100%;object-fit:cover;transition:transform 8s ease;}
+  .cover-right:hover img{transform:scale(1.03);}
+  .cover-right-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(26,18,8,.08),rgba(26,18,8,.45));}
+  .cover-cat-tag{position:absolute;top:1.5rem;left:1.5rem;background:var(--gold);color:#fff;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;padding:.3rem .8rem;}
+  .cover-caption{position:absolute;bottom:1.5rem;left:1.5rem;right:1.5rem;font-family:var(--font-disp);font-style:italic;font-size:clamp(.9rem,1.8vw,1.3rem);color:rgba(245,237,224,.7);line-height:1.4;}
+  @media(max-width:900px){.cover-grid{grid-template-columns:1fr;}.cover-right{height:55vw;min-height:240px;}.cover-caption{display:none;}}
+  @media(max-width:480px){.cover-left{padding:3rem 5vw 2.5rem;}}
+
+  /* TICKER */
+  .ticker-wrap{overflow:hidden;background:var(--gold);padding:.65rem 0;}
+  .ticker-track{display:flex;width:max-content;animation:tick 32s linear infinite;}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .ticker-item{display:flex;align-items:center;gap:2rem;padding:0 2rem;white-space:nowrap;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.7);}
+  .td{color:rgba(255,255,255,.3);}
+
+  /* BREADCRUMB */
+  .breadcrumb{padding:.85rem 5vw;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem;font-size:.58rem;letter-spacing:.15em;color:var(--text-dim);}
+  .breadcrumb a{color:var(--text-dim);transition:color .2s;}
+  .breadcrumb a:hover{color:var(--gold);}
+  .bc-sep{color:var(--border);}
+  .bc-cur{color:var(--gold);}
+
+  /* CATEGORY NAV */
+  .cat-nav{padding:.9rem 5vw;border-bottom:1px solid var(--border);background:rgba(255,255,255,.93);backdrop-filter:blur(16px);position:sticky;top:72px;z-index:100;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;}
+  .cat-pill{font-size:.57rem;letter-spacing:.16em;text-transform:uppercase;padding:.36rem .85rem;border:1px solid var(--border);background:none;color:var(--text-dim);transition:all .25s;}
+  .cat-pill:hover,.cat-pill.active{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .cat-count{margin-left:auto;font-size:.56rem;letter-spacing:.15em;color:var(--text-dim);white-space:nowrap;}
+  .cat-count strong{color:var(--gold);font-weight:400;}
+
+  /* FEATURED TRIO */
+  .featured-section{padding:4rem 5vw 2rem;}
+  .sec-label{font-size:.53rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;display:flex;align-items:center;gap:.8rem;}
+  .sec-label::before{content:'';width:20px;height:1px;background:var(--gold);}
+  .featured-trio{display:grid;grid-template-columns:2fr 1fr;gap:1px;background:var(--border);}
+  .feat-main{position:relative;overflow:hidden;cursor:none;}
+  .feat-main img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .7s cubic-bezier(.22,1,.36,1);}
+  .feat-main:hover img{transform:scale(1.04);}
+  .feat-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,8,.82),rgba(26,18,8,.05) 50%);}
+  .feat-body{position:absolute;bottom:0;left:0;right:0;padding:2.5rem;}
+  .feat-kicker{font-size:.5rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem;}
+  .feat-kicker::before{content:'';width:16px;height:1px;background:var(--gold);}
+  .feat-title{font-family:var(--font-disp);font-size:clamp(1.5rem,2.8vw,2.4rem);color:#f5ede0;line-height:1.05;margin-bottom:.7rem;}
+  .feat-meta{display:flex;align-items:center;gap:1.2rem;font-size:.57rem;color:rgba(245,237,224,.5);letter-spacing:.1em;flex-wrap:wrap;}
+  .feat-stack{display:flex;flex-direction:column;background:var(--deep);}
+  .fsc{display:flex;gap:1rem;padding:1.3rem;border-bottom:1px solid var(--border);cursor:none;transition:background .25s;}
+  .fsc:last-child{border-bottom:none;}
+  .fsc:hover{background:var(--aura);}
+  .fsc-img{width:80px;height:70px;flex-shrink:0;overflow:hidden;}
+  .fsc-img img{width:100%;height:100%;object-fit:cover;}
+  .fsc-kicker{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.3rem;}
+  .fsc-title{font-family:var(--font-disp);font-size:.95rem;color:var(--cream);line-height:1.2;margin-bottom:.3rem;}
+  .fsc-meta{font-size:.53rem;color:var(--text-dim);letter-spacing:.08em;}
+  @media(max-width:900px){.featured-trio{grid-template-columns:1fr;}.feat-stack{flex-direction:row;overflow-x:auto;}.fsc{min-width:220px;border-bottom:none;border-right:1px solid var(--border);}.fsc:last-child{border-right:none;}}
+  @media(max-width:600px){.feat-stack{flex-direction:column;}.fsc{min-width:unset;border-right:none;border-bottom:1px solid var(--border);}}
+
+  /* DIVIDER */
+  .divider{display:flex;align-items:center;gap:1.5rem;padding:0 5vw;margin:2.5rem 0;}
+  .div-line{flex:1;height:1px;background:var(--border);}
+  .div-text{font-size:.56rem;letter-spacing:.35em;text-transform:uppercase;color:var(--text-dim);white-space:nowrap;}
+
+  /* BLOG LAYOUT */
+  .blog-layout{display:grid;grid-template-columns:1fr 320px;gap:4rem;padding:0 5vw 5rem;align-items:start;}
+
+  /* ARTICLES GRID */
+  .articles-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
+
+  /* ARTICLE CARD */
+  .article-card{background:var(--void);cursor:none;transition:box-shadow .35s;display:flex;flex-direction:column;}
+  .article-card:hover{box-shadow:0 12px 40px rgba(26,18,8,.08);z-index:2;}
+  .ac-img{width:100%;aspect-ratio:3/2;overflow:hidden;position:relative;background:var(--aura);}
+  .ac-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1);}
+  .article-card:hover .ac-img img{transform:scale(1.05);}
+  .ac-badge{position:absolute;bottom:.7rem;left:.7rem;font-size:.48rem;letter-spacing:.18em;text-transform:uppercase;padding:.2rem .55rem;}
+  .b-culture{background:var(--jade);color:#fff;}
+  .b-interview{background:var(--cream);color:#f5ede0;}
+  .b-health{background:var(--saffron);color:#fff;}
+  .b-travel{background:var(--gold);color:#fff;}
+  .b-recipe{background:var(--spice);color:#fff;}
+  .ac-body{padding:1.4rem 1.4rem 1.6rem;flex:1;display:flex;flex-direction:column;}
+  .ac-kicker{font-size:.5rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem;}
+  .ac-title{font-family:var(--font-disp);font-size:1.15rem;color:var(--cream);line-height:1.15;margin-bottom:.55rem;}
+  .ac-excerpt{font-size:.62rem;color:var(--text-dim);line-height:2;letter-spacing:.06em;margin-bottom:.9rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1;}
+  .ac-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:.9rem;border-top:1px solid var(--border-soft);gap:.5rem;flex-wrap:wrap;}
+  .ac-author{display:flex;align-items:center;gap:.5rem;}
+  .ac-author-dot{width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+  .ac-author-dot img{width:100%;height:100%;object-fit:cover;}
+  .ac-author-name{font-size:.56rem;color:var(--text-dim);letter-spacing:.08em;}
+  .ac-meta{font-size:.54rem;color:var(--text-dim);letter-spacing:.1em;white-space:nowrap;}
+  .ac-read-link{font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);transition:color .25s;}
+  .ac-read-link:hover{color:var(--spice);}
+  .article-card.wide{grid-column:1/-1;flex-direction:row;}
+  .article-card.wide .ac-img{width:45%;aspect-ratio:unset;flex-shrink:0;}
+  .article-card.wide .ac-body{padding:2rem;}
+  .article-card.wide .ac-title{font-size:1.4rem;}
+  .article-card.wide .ac-excerpt{-webkit-line-clamp:4;}
+  @media(max-width:700px){.article-card.wide{flex-direction:column;}.article-card.wide .ac-img{width:100%;aspect-ratio:3/2;}}
+  @media(max-width:640px){.articles-grid{grid-template-columns:1fr;}}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:2.5rem;position:sticky;top:calc(72px + 48px + 1rem);}
+  .sb-newsletter{background:var(--cream);padding:2rem;}
+  .sb-nl-label{font-size:.52rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;}
+  .sb-nl-title{font-family:var(--font-disp);font-size:1.4rem;color:#f5ede0;line-height:1.1;margin-bottom:.7rem;}
+  .sb-nl-sub{font-size:.6rem;color:rgba(245,237,224,.45);line-height:2;letter-spacing:.08em;margin-bottom:1.2rem;}
+  .sb-nl-input{width:100%;padding:.65rem .9rem;border:1px solid rgba(160,114,42,.3);background:rgba(255,255,255,.05);font-family:var(--font-body);font-size:.65rem;letter-spacing:.06em;color:#f5ede0;outline:none;margin-bottom:.7rem;transition:border-color .25s;}
+  .sb-nl-input::placeholder{color:rgba(245,237,224,.3);}
+  .sb-nl-input:focus{border-color:var(--gold);}
+  .sb-nl-btn{width:100%;background:var(--gold);color:#fff;border:none;padding:.75rem;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;transition:background .3s;}
+  .sb-nl-btn:hover{background:#7a5520;}
+  .sb-nl-note{font-size:.5rem;color:rgba(245,237,224,.3);letter-spacing:.1em;margin-top:.6rem;text-align:center;}
+  .sb-panel{padding:1.8rem;background:var(--deep);}
+  .sb-panel-title{font-size:.52rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .trend-item{display:flex;gap:.9rem;padding:.8rem 0;border-bottom:1px solid var(--border-soft);cursor:none;}
+  .trend-item:last-child{border-bottom:none;}
+  .trend-item:hover .trend-title{color:var(--gold);}
+  .trend-num{font-family:var(--font-disp);font-size:1.8rem;color:rgba(160,114,42,.2);line-height:1;flex-shrink:0;width:2rem;text-align:center;}
+  .trend-cat{font-size:.48rem;letter-spacing:.2em;text-transform:uppercase;color:var(--spice);margin-bottom:.25rem;}
+  .trend-title{font-family:var(--font-disp);font-size:.9rem;color:var(--cream);line-height:1.2;transition:color .25s;}
+  .trend-meta{font-size:.52rem;color:var(--text-dim);letter-spacing:.08em;margin-top:.2rem;}
+  .spot-img{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:1rem;}
+  .spot-kicker{font-size:.5rem;letter-spacing:.3em;text-transform:uppercase;color:var(--spice);margin-bottom:.5rem;}
+  .spot-name{font-family:var(--font-disp);font-size:1.2rem;color:var(--cream);margin-bottom:.4rem;}
+  .spot-bio{font-size:.6rem;color:var(--text-dim);line-height:2;letter-spacing:.06em;margin-bottom:1rem;}
+  .spot-link{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade);transition:color .25s;}
+  .spot-link:hover{color:var(--jade-dim);}
+  .tags-cloud{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem;}
+  .tag-pill{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .75rem;border:1px solid var(--border);color:var(--text-dim);cursor:none;transition:all .25s;}
+  .tag-pill:hover{background:var(--gold);border-color:var(--gold);color:#fff;}
+  @media(max-width:1100px){.blog-layout{grid-template-columns:1fr;}.sidebar{position:static;}}
+  @media(max-width:768px){.blog-layout{padding:0 4vw 3rem;gap:2rem;}}
+
+  /* PULL QUOTE BAND */
+  .pullquote-band{background:var(--cream);padding:5rem 10vw;text-align:center;position:relative;overflow:hidden;}
+  .pullquote-band::before{content:'\201C';position:absolute;top:-3rem;left:5vw;font-family:var(--font-disp);font-size:20rem;color:rgba(160,114,42,.06);line-height:1;pointer-events:none;}
+  .pq-text{font-family:var(--font-disp);font-size:clamp(1.6rem,3.5vw,3rem);color:#f5ede0;line-height:1.25;font-style:italic;margin-bottom:1.5rem;position:relative;}
+  .pq-source{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,237,224,.35);display:flex;align-items:center;justify-content:center;gap:1rem;}
+  .pq-source::before,.pq-source::after{content:'';width:30px;height:1px;background:rgba(160,114,42,.3);}
+
+  /* COLUMN FEATURE */
+  .column-section{padding:5rem 5vw;background:var(--deep);}
+  .col-grid{display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;}
+  .col-sticky{position:sticky;top:calc(72px + 48px + 2rem);}
+  .col-label{font-size:.52rem;letter-spacing:.4em;text-transform:uppercase;color:var(--spice);margin-bottom:1rem;}
+  .col-title{font-family:var(--font-disp);font-size:clamp(2rem,4vw,3.5rem);color:var(--cream);line-height:1;margin-bottom:1.2rem;}
+  .col-author{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;}
+  .col-author-img{width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--gold);}
+  .col-author-img img{width:100%;height:100%;object-fit:cover;}
+  .col-author-name{font-family:var(--font-disp);font-size:.9rem;color:var(--cream);}
+  .col-author-role{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-top:.1rem;}
+  .col-img{width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:2.5rem;}
+  .col-body p{font-size:.72rem;color:var(--text-dim);line-height:2.4;letter-spacing:.07em;margin-bottom:1.5rem;}
+  .col-body p:first-child::first-letter{float:left;font-family:var(--font-disp);font-size:5rem;line-height:.8;margin-right:.12em;color:var(--spice);}
+  .col-pullquote{border-left:2px solid var(--spice);padding:1rem 1.5rem;margin:2rem 0;font-family:var(--font-disp);font-size:1.1rem;font-style:italic;color:var(--spice);}
+  @media(max-width:900px){.col-grid{grid-template-columns:1fr;gap:2rem;}.col-sticky{position:static;}}
+
+  /* MORE ARTICLES */
+  .more-section{padding:4rem 5vw 5rem;}
+  .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:1.5rem;}
+  .more-card{background:var(--void);cursor:none;transition:box-shadow .3s;}
+  .more-card:hover{box-shadow:0 8px 32px rgba(26,18,8,.07);z-index:2;}
+  .mc-img{width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--aura);}
+  .mc-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.22,1,.36,1);}
+  .more-card:hover .mc-img img{transform:scale(1.05);}
+  .mc-body{padding:1.2rem 1.3rem 1.5rem;}
+  .mc-kicker{font-size:.48rem;letter-spacing:.22em;text-transform:uppercase;color:var(--spice);margin-bottom:.4rem;}
+  .mc-title{font-family:var(--font-disp);font-size:1.05rem;color:var(--cream);line-height:1.15;margin-bottom:.5rem;}
+  .mc-meta{font-size:.53rem;color:var(--text-dim);letter-spacing:.08em;}
+  @media(max-width:800px){.more-grid{grid-template-columns:1fr 1fr;}}
+  @media(max-width:480px){.more-grid{grid-template-columns:1fr;}}
+
+  /* FOOTER */
+  footer{background:var(--deep);border-top:1px solid var(--border);padding:60px 5vw 36px;}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem;}
+  .footer-logo{font-family:var(--font-disp);font-size:1.8rem;font-weight:300;letter-spacing:.15em;color:var(--gold);margin-bottom:.8rem;}
+  .footer-tagline{font-size:.63rem;color:var(--text-dim);line-height:2;letter-spacing:.1em;max-width:240px;margin-bottom:1.5rem;}
+  .footer-social{display:flex;gap:.7rem;}
+  .soc-link{width:34px;height:34px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:.7rem;transition:all .3s;}
+  .soc-link:hover{border-color:var(--gold);color:var(--gold);}
+  .footer-col-title{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem;}
+  .footer-links{list-style:none;display:flex;flex-direction:column;gap:.7rem;}
+  .footer-links a{color:var(--text-dim);font-size:.63rem;letter-spacing:.08em;transition:color .3s;}
+  .footer-links a:hover{color:var(--gold);}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:1.8rem;flex-wrap:wrap;gap:1rem;}
+  .footer-copy{font-size:.58rem;color:var(--text-dim);letter-spacing:.1em;}
+  .footer-legal{display:flex;gap:2rem;}
+  .footer-legal a{font-size:.58rem;color:var(--text-dim);transition:color .3s;}
+  .footer-legal a:hover{color:var(--gold);}
+  @media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:2.5rem;}}
+  @media(max-width:500px){.footer-grid{grid-template-columns:1fr;gap:2rem;}.footer-bottom{flex-direction:column;text-align:center;}.footer-legal{justify-content:center;}}
+
+  /* ANIMS */
+  .anim{opacity:0;transform:translateY(22px);}
+  .anim.visible{animation:fadeup .75s cubic-bezier(.22,1,.36,1) forwards;}
+  @keyframes fadeup{to{opacity:1;transform:translateY(0);}}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gold);color:#fff;padding:.8rem 2rem;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .3s,transform .3s;z-index:6000;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ARTICLE READER */
+  .reader-overlay{position:fixed;inset:0;background:var(--parchment);z-index:4000;display:none;flex-direction:column;overflow:hidden;}
+  .reader-overlay.open{display:flex;}
+  .reader-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 3vw;border-bottom:1px solid var(--border);background:var(--void);flex-shrink:0;}
+  .reader-logo{font-family:var(--font-disp);font-size:1.3rem;color:var(--gold);letter-spacing:.15em;}
+  .reader-logo span{font-style:italic;color:var(--jade);}
+  .reader-nav-title{font-family:var(--font-disp);font-size:.9rem;color:var(--cream);text-align:center;flex:1;padding:0 1rem;font-style:italic;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .reader-close{width:32px;height:32px;background:none;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--text-dim);transition:all .2s;}
+  .reader-close:hover{background:var(--gold);color:#fff;border-color:var(--gold);}
+  .reader-body{flex:1;overflow-y:auto;padding:3rem 5vw;max-width:780px;margin:0 auto;width:100%;}
+  .reader-hero{width:100%;aspect-ratio:16/7;object-fit:cover;margin-bottom:3rem;}
+  .r-kicker{font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--spice);margin-bottom:.8rem;}
+  .r-h1{font-family:var(--font-disp);font-size:clamp(2rem,5vw,3.8rem);color:var(--cream);line-height:1;margin-bottom:.9rem;}
+  .r-byline{display:flex;align-items:center;gap:1rem;margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .r-byline-chef{display:flex;align-items:center;gap:.6rem;font-size:.62rem;color:var(--text-dim);letter-spacing:.08em;}
+  .r-byline-chef img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+  .r-sep{color:var(--border);}
+  .r-meta{font-size:.6rem;color:var(--text-dim);letter-spacing:.1em;}
+  .r-body p{font-size:.72rem;color:var(--text-dim);line-height:2.4;letter-spacing:.07em;margin-bottom:1.5rem;}
+  .r-body p:first-child::first-letter{float:left;font-family:var(--font-disp);font-size:4.5rem;line-height:.8;margin-right:.12em;color:var(--gold);}
+  .r-pullquote{border-left:2px solid var(--gold);padding:1rem 1.5rem;margin:2rem 0;font-family:var(--font-disp);font-size:1.1rem;font-style:italic;color:var(--gold);}
+  .r-footer{padding:2rem 0;border-top:1px solid var(--border);margin-top:2rem;display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;}
+  .r-tag{font-size:.52rem;letter-spacing:.14em;text-transform:uppercase;padding:.25rem .7rem;border:1px solid var(--border);color:var(--text-dim);}
+
+  @media(max-width:768px){.featured-section{padding:2.5rem 4vw 2rem;}.more-section{padding:3rem 4vw 4rem;}.column-section{padding:3rem 4vw;}.pullquote-band{padding:3.5rem 6vw;}footer{padding:40px 4vw 24px;}}
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="toast" id="toast"></div>
+
+<div class="wrapper">
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="index.html" class="nav-logo">F<span>oo</span>dora</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Marketplace</a></li>
+    <li><a href="produce.html">Produce</a></li>
+    <li><a href="chef.html">Chefs</a></li>
+    <li><a href="recipe.html">Recipes</a></li>
+    <li><a href="blog.html" class="active">Journal</a></li>
+    <li><a href="creator.html" class="nav-cta">Write for Us</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="produce.html">Produce</a>
+  <a href="chef.html">Chefs</a>
+  <a href="recipe.html">Recipes</a>
+  <a href="blog.html">Journal</a>
+  <a href="creator.html" style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;background:var(--gold);color:#fff;padding:.9rem 2rem;">Write for Us</a>
+</div>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="journal-strip">
+    <span class="js-title">The FOODORA Journal</span>
+    <span class="js-issue">Issue No. 24 · Harmattan Edition</span>
+    <span class="js-date">February 2026</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-left">
+      <div class="cover-kicker">Cover Story · Food Culture</div>
+      <h1 class="cover-headline">
+        Why <em>Ghanaian</em><br>Food Is Having<br>Its <em>Global</em> Moment
+      </h1>
+      <p class="cover-deck">From London supper clubs to New York's most-booked reservation lists, the flavours of the Gold Coast are rewriting the global food conversation — and it's only the beginning.</p>
+      <div class="cover-author">
+        <div class="cover-author-img"><img src="https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=80&q=80" alt="Author"/></div>
+        <div><div class="cover-author-name">Afia Mensah-Korsah</div><div class="cover-author-role">Senior Food Editor</div></div>
+      </div>
+      <button class="cover-read-btn" onclick="openArticle('a1')">Read Full Story →</button>
+    </div>
+    <div class="cover-right">
+      <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1200&q=85" alt="Jollof Cover"/>
+      <div class="cover-right-overlay"></div>
+      <div class="cover-cat-tag">Cover Story</div>
+      <div class="cover-caption">"The dish that started a thousand debates — and a global love affair."</div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <div class="ticker-item"><span class="td">◈</span>Food Culture<span class="td">◈</span>Chef Interviews<span class="td">◈</span>Travel & Taste<span class="td">◈</span>Wellness<span class="td">◈</span>Markets & Vendors<span class="td">◈</span>Recipe Stories<span class="td">◈</span>Fermentation<span class="td">◈</span>The Ghana Table<span class="td">◈</span>Spice Routes<span class="td">◈</span>Seasonal Eating<span class="td">◈</span></div>
+    <div class="ticker-item"><span class="td">◈</span>Food Culture<span class="td">◈</span>Chef Interviews<span class="td">◈</span>Travel & Taste<span class="td">◈</span>Wellness<span class="td">◈</span>Markets & Vendors<span class="td">◈</span>Recipe Stories<span class="td">◈</span>Fermentation<span class="td">◈</span>The Ghana Table<span class="td">◈</span>Spice Routes<span class="td">◈</span>Seasonal Eating<span class="td">◈</span></div>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb"><a href="index.html">Home</a><span class="bc-sep">›</span><span class="bc-cur">The Journal</span></div>
+
+<!-- CAT NAV -->
+<div class="cat-nav">
+  <button class="cat-pill active" data-cat="all">All</button>
+  <button class="cat-pill" data-cat="culture">Food Culture</button>
+  <button class="cat-pill" data-cat="interview">Chef Interviews</button>
+  <button class="cat-pill" data-cat="health">Health & Wellness</button>
+  <button class="cat-pill" data-cat="travel">Travel & Taste</button>
+  <button class="cat-pill" data-cat="recipe">Recipe Stories</button>
+  <span class="cat-count">Showing <strong id="art-count">12</strong> articles</span>
+</div>
+
+<!-- FEATURED TRIO -->
+<div class="featured-section">
+  <div class="sec-label anim">Editor's Picks</div>
+  <div class="featured-trio anim" style="animation-delay:.08s">
+    <div class="feat-main" onclick="openArticle('a2')">
+      <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=85" alt="Palm Nut Soup" loading="lazy"/>
+      <div class="feat-overlay"></div>
+      <div class="feat-body">
+        <div class="feat-kicker">Recipe Stories</div>
+        <div class="feat-title">The Grandmother Who Never Measured: Oral Recipes and What We Almost Lost</div>
+        <div class="feat-meta"><span>Kofi Asare-Mensah</span><span>8 min read</span><span>Feb 14, 2026</span></div>
+      </div>
+    </div>
+    <div class="feat-stack">
+      <div class="fsc" onclick="openArticle('a3')">
+        <div class="fsc-img"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&q=80" alt="Vegan" loading="lazy"/></div>
+        <div><div class="fsc-kicker">Health & Wellness</div><div class="fsc-title">The African Superfoods Nutritionists Are Finally Talking About</div><div class="fsc-meta">Priscilla Ofori-Atta · 5 min</div></div>
+      </div>
+      <div class="fsc" onclick="openArticle('a4')">
+        <div class="fsc-img"><img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=200&q=80" alt="Grill" loading="lazy"/></div>
+        <div><div class="fsc-kicker">Chef Interviews</div><div class="fsc-title">Nana Osei on Fire: The Art of Cooking with Nothing Between You and the Flame</div><div class="fsc-meta">The Journal · 12 min</div></div>
+      </div>
+      <div class="fsc" onclick="openArticle('a5')">
+        <div class="fsc-img"><img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=200&q=80" alt="Market" loading="lazy"/></div>
+        <div><div class="fsc-kicker">Travel & Taste</div><div class="fsc-title">72 Hours in Kumasi: A Food Pilgrim's Perfect Itinerary</div><div class="fsc-meta">Abena Sarpong · 7 min</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider"><div class="div-line"></div><div class="div-text">All Articles</div><div class="div-line"></div></div>
+
+<!-- MAIN LAYOUT -->
+<div class="blog-layout">
+  <div>
+    <div class="articles-grid" id="articles-grid"></div>
+    <div style="text-align:center;margin-top:3rem;">
+      <button id="load-more" style="background:none;border:1px solid var(--border);color:var(--text-dim);padding:.85rem 3rem;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;">Load More Articles</button>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sb-newsletter">
+      <div class="sb-nl-label">The Weekly Digest</div>
+      <div class="sb-nl-title">Food Stories, Straight to Your Inbox</div>
+      <div class="sb-nl-sub">Join 14,000 readers who get the best of Ghanaian food culture every Tuesday.</div>
+      <input class="sb-nl-input" type="email" id="nl-email" placeholder="your@email.com"/>
+      <button class="sb-nl-btn" id="nl-btn">Subscribe Free</button>
+      <div class="sb-nl-note">No spam. Unsubscribe anytime.</div>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-panel-title">Trending This Week</div>
+      <div class="trend-item" onclick="openArticle('a1')"><div class="trend-num">01</div><div><div class="trend-cat">Food Culture</div><div class="trend-title">Why Ghanaian Food Is Having Its Global Moment</div><div class="trend-meta">3.2k reads · Feb 2026</div></div></div>
+      <div class="trend-item" onclick="openArticle('a7')"><div class="trend-num">02</div><div><div class="trend-cat">Recipe Stories</div><div class="trend-title">The Science of Perfect Jollof: What Temperature Actually Does</div><div class="trend-meta">2.8k reads · Feb 2026</div></div></div>
+      <div class="trend-item" onclick="openArticle('a4')"><div class="trend-num">03</div><div><div class="trend-cat">Chef Interviews</div><div class="trend-title">Nana Osei on Fire: Between You and the Flame</div><div class="trend-meta">1.9k reads · Feb 2026</div></div></div>
+      <div class="trend-item" onclick="openArticle('a8')"><div class="trend-num">04</div><div><div class="trend-cat">Food Culture</div><div class="trend-title">The Fermentation Revolution Coming Out of Accra</div><div class="trend-meta">1.6k reads · Jan 2026</div></div></div>
+      <div class="trend-item" onclick="openArticle('a5')"><div class="trend-num">05</div><div><div class="trend-cat">Travel & Taste</div><div class="trend-title">72 Hours in Kumasi: A Food Pilgrim's Itinerary</div><div class="trend-meta">1.4k reads · Jan 2026</div></div></div>
+    </div>
+
+    <div class="sb-panel" style="background:var(--parchment);border:1px solid var(--border);">
+      <div class="sb-panel-title">Chef Spotlight</div>
+      <img class="spot-img" src="https://images.unsplash.com/photo-1566554273541-37a9ca77b91f?w=600&q=80" alt="Chef Kwame" loading="lazy"/>
+      <div class="spot-kicker">Featured Chef · February 2026</div>
+      <div class="spot-name">Chef Kwame Asante</div>
+      <div class="spot-bio">18 years behind the stove, 3 continents, and one unwavering obsession: the smokiness of a proper tomato base. Kwame's family Jollof recipe has been called "the most important dish in West Africa" by Bon Appétit.</div>
+      <a class="spot-link" href="chefs.html">Book a session with Chef Kwame →</a>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-panel-title">Browse by Topic</div>
+      <div class="tags-cloud">
+        <button class="tag-pill" onclick="filterCat('culture')">Food Culture</button>
+        <button class="tag-pill" onclick="filterCat('interview')">Interviews</button>
+        <button class="tag-pill" onclick="filterCat('health')">Wellness</button>
+        <button class="tag-pill" onclick="filterCat('travel')">Travel</button>
+        <button class="tag-pill" onclick="filterCat('recipe')">Recipes</button>
+        <button class="tag-pill">Fermentation</button>
+        <button class="tag-pill">Markets</button>
+        <button class="tag-pill">Spice Routes</button>
+        <button class="tag-pill">History</button>
+        <button class="tag-pill">Vegan</button>
+        <button class="tag-pill">Street Food</button>
+        <button class="tag-pill">Fine Dining</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- PULL QUOTE BAND -->
+<div class="pullquote-band">
+  <div class="pq-text">"Food is the most honest archive a culture keeps. Every dish is a record of trade routes, love affairs, droughts, and celebrations — and Ghana's table is the most richly annotated book I've ever read."</div>
+  <div class="pq-source">Kofi Asare-Mensah · Senior Contributor</div>
+</div>
+
+<!-- COLUMN FEATURE -->
+<div class="column-section">
+  <div class="col-grid">
+    <div class="col-sticky">
+      <div class="col-label">Long Read · Food Culture</div>
+      <h2 class="col-title">The Fermentation Revolution Coming Out of Accra</h2>
+      <div class="col-author">
+        <div class="col-author-img"><img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=80&q=80" alt="Author"/></div>
+        <div><div class="col-author-name">Abena Kumi-Frimpong</div><div class="col-author-role">Contributing Editor</div></div>
+      </div>
+      <button class="cover-read-btn" style="font-size:.58rem;padding:.7rem 1.6rem;" onclick="openArticle('a8')">Read the Full Essay →</button>
+    </div>
+    <div>
+      <img class="col-img" src="https://images.unsplash.com/photo-1600335895229-6e75511892c8?w=1200&q=85" alt="Fermentation" loading="lazy"/>
+      <div class="col-body">
+        <p>There is a word in Akan — <em>dawadawa</em> — that names both a fermented locust bean paste and the feeling of something arriving at exactly the right time. In Accra today, that word describes an entire culinary movement. Young chefs, home cooks, and food scientists are turning to Ghana's ancient fermentation traditions not out of nostalgia, but out of a radical conviction that the answers to modern nutrition were written here centuries ago.</p>
+        <p>At Kokomu Lab in Osu, Kweku Frimpong has spent two years cataloguing over 60 varieties of traditional fermented Ghanaian foods. His findings challenge Western nutritional orthodoxy at nearly every turn: the probiotic count in a well-made fermented kontomire exceeds many commercially sold yoghurts; the amino acid profile of fermented dawadawa rivals tempeh; and the fermented cassava in agbelima contains beneficial bacteria strains that European researchers are only beginning to describe.</p>
+        <div class="col-pullquote">"We didn't invent fermentation as a trend. We carried it through history, and now the world is catching up."</div>
+        <p>This is not romantic heritage work. These are rigorous laboratory findings being published, debated, and increasingly sought out by international food companies. The question being asked in Accra's most interesting kitchens is not "how do we modernise tradition?" but rather "how do we honour what was already modern — and ensure the communities who preserved it share in the recognition now being granted to it?"</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MORE ARTICLES -->
+<div class="more-section">
+  <div class="sec-label anim">You Might Also Like</div>
+  <div class="more-grid anim" style="animation-delay:.08s">
+    <div class="more-card" onclick="openArticle('a10')"><div class="mc-img"><img src="https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=600&q=80" alt="Fish" loading="lazy"/></div><div class="mc-body"><div class="mc-kicker">Travel & Taste</div><div class="mc-title">Inside the Volta Region's Last Traditional Smokehouse</div><div class="mc-meta">Kweku Asare · 6 min · Jan 2026</div></div></div>
+    <div class="more-card" onclick="openArticle('a11')"><div class="mc-img"><img src="https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=600&q=80" alt="Pastry" loading="lazy"/></div><div class="mc-body"><div class="mc-kicker">Chef Interviews</div><div class="mc-title">Esi Kumi on Reinventing the Ghanaian Dessert for Fine Dining</div><div class="mc-meta">The Journal · 10 min · Jan 2026</div></div></div>
+    <div class="more-card" onclick="openArticle('a12')"><div class="mc-img"><img src="https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600&q=80" alt="Market" loading="lazy"/></div><div class="mc-body"><div class="mc-kicker">Food Culture</div><div class="mc-title">Makola Market at Dawn: A Portrait of Where Accra's Food Actually Begins</div><div class="mc-meta">Afia Mensah-Korsah · 9 min · Dec 2025</div></div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div><div class="footer-logo">FOODORA</div><div class="footer-tagline">A multi-vendor food marketplace connecting consumers with the full ecosystem of food — from farm to fork.</div><div class="footer-social"><a class="soc-link" href="#">f</a><a class="soc-link" href="#">ig</a><a class="soc-link" href="#">x</a><a class="soc-link" href="#">sc</a></div></div>
+    <div><div class="footer-col-title">Marketplace</div><ul class="footer-links"><li><a href="produce.html">Fresh Produce</a></li><li><a href="chefs.html">Book a Chef</a></li><li><a href="recipes.html">Digital Recipes</a></li><li><a href="#">Catering</a></li></ul></div>
+    <div><div class="footer-col-title">The Journal</div><ul class="footer-links"><li><a href="#">Food Culture</a></li><li><a href="#">Chef Interviews</a></li><li><a href="#">Health & Wellness</a></li><li><a href="#">Travel & Taste</a></li></ul></div>
+    <div><div class="footer-col-title">Company</div><ul class="footer-links"><li><a href="#">About FOODORA</a></li><li><a href="#">Write for Us</a></li><li><a href="#">Advertise</a></li><li><a href="#">Contact</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><div class="footer-copy">© 2026 FOODORA. All rights reserved.</div><div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div></div>
+</footer>
+</div>
+
+<!-- ARTICLE READER -->
+<div class="reader-overlay" id="reader-overlay">
+  <div class="reader-nav">
+    <a href="index.html" class="reader-logo">F<span>oo</span>dora</a>
+    <div class="reader-nav-title" id="reader-nav-title">The Journal</div>
+    <button class="reader-close" id="reader-close">✕</button>
+  </div>
+  <div class="reader-body" id="reader-body"></div>
+</div>
+
+<script>
+/* DATA */
+const ARTICLES=[
+  {id:'a1',cat:'culture',cat_label:'Food Culture',title:'Why Ghanaian Food Is Having Its Global Moment',author:'Afia Mensah-Korsah',aimg:'https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=80&q=80',role:'Senior Food Editor',date:'Feb 18, 2026',read:'12 min',img:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',excerpt:"From London's most booked supper clubs to New York's culinary headlines, the flavours of the Gold Coast are rewriting the global food conversation — and it's only the beginning.",wide:true,
+    body:["There is a sentence that has appeared in almost every major food publication in the past eighteen months: 'Ghanaian food is having a moment.' It pleases and irritates in equal measure. It pleases because it is true. It irritates because it implies that Ghanaian food was ever not having a moment — it simply wasn't being watched by the people doing the writing.","The dishes now being described in breathless prose in Eater and the New York Times — jollof rice, groundnut soup, kelewele, suya — have been having moments in Accra, Kumasi, and in the diaspora kitchens of London, Toronto, and Amsterdam for generations. What has changed is not the food. What has changed is who is paying attention.","Young Ghanaian chefs — many trained in Europe or America, many returning home after a decade abroad — arrived back in Accra with a new vocabulary but an old hunger. They understood the language of tasting menus and wine pairings and 'elevated' cuisine, and they used that language deliberately to frame something that had always been extraordinary.","Chef Kwame Asante opened Ataa in Osu three years ago, serving a tasting menu built entirely on Ghanaian ingredients and traditional techniques. The waiting list reached six months within a year. 'We are not doing Ghanaian food for a Western audience,' he told me over a bowl of his grandmother's palm nut soup. 'We are doing it for ourselves, at the standard it always deserved.'","That standard is now travelling. Restaurants in London's Peckham and Atlanta's West End are built on foundations of fermented dawadawa, smoked herrings, and the irreducible alchemy of palm oil meeting tomato in a very hot pot. And the food media, once slow to arrive, is running to keep up with what was always already there."]},
+  {id:'a2',cat:'recipe',cat_label:'Recipe Stories',title:'The Grandmother Who Never Measured: Oral Recipes and What We Almost Lost',author:'Kofi Asare-Mensah',aimg:'https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=80&q=80',role:'Senior Contributor',date:'Feb 14, 2026',read:'8 min',img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80',excerpt:'In most Ghanaian households, the most important recipes were never written down. They lived in hands, in noses, in the specific sound of oil meeting water at the right temperature.',
+    body:["My grandmother cooked by feel. Not feel in the loose, metaphorical sense that food writers sometimes deploy — but feel in the literal, specific sense: the weight of salt in her palm, the give of dough under her thumb, the resistance of okra when it had been cut just right.","She never owned a measuring cup. She would not have known what to do with one. When I brought a set of measuring spoons to her kitchen as a teenager, convinced I would finally unlock her groundnut soup, she picked one up, examined it with genuine curiosity, and set it aside. 'It's too small,' she said. 'And I don't know what it measures.'","What she measured was something else: time spent watching, proximity maintained, attention paid. Her recipes existed in relationship — between her and the ingredients, between the fire and the pot, between what she was making and what the people eating it would need. These were not recipes that could be extracted from context and written down without losing something essential.","And yet the loss is real. Three of my grandmother's four children do not know how to make her palm nut soup. The fourth — my mother — knows it approximately, in the way you know the melody of a song without being able to name the notes. Her children, my generation, are further still.","The knowledge is attenuating, generation by generation. In Ghana, where food is so deeply tied to identity, to ceremony, to the specific weight of a woman's knowledge in a community, the loss feels especially acute — and the project of recovery, especially urgent."]},
+  {id:'a3',cat:'health',cat_label:'Health & Wellness',title:'The African Superfoods Nutritionists Are Finally Talking About',author:'Priscilla Ofori-Atta',aimg:'https://images.unsplash.com/photo-1621955964441-c173e01c135b?w=80&q=80',role:'Nutrition & Wellness Writer',date:'Feb 10, 2026',read:'5 min',img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80',excerpt:'Moringa, baobab, fermented dawadawa, and tiger nuts: the nutritional powerhouses that have fed West Africa for centuries are finally getting the scientific attention they deserve.',
+    body:["The wellness industry has spent a decade importing superfoods from the Andes and Southeast Asia while some of the world's most nutritionally dense ingredients were growing quietly in West African backyards. That is beginning to change.","Moringa, grown widely across Ghana, contains more iron than spinach, more calcium than milk, and more vitamin C than oranges — all in a single leaf. It has been used medicinally across West Africa for centuries. It now appears in supplements sold in health food stores in Berlin and Los Angeles at prices that would seem extraordinary to anyone who grew up using it freely from their garden.","Baobab fruit pulp has one of the highest antioxidant scores of any food measured by the ORAC scale. Fermented dawadawa contains beneficial bacteria strains that compete with commercial probiotics. Tiger nuts — known locally as atadwe — are high in resistant starch, a prebiotic fibre that feeds gut microbiome health in ways only now being fully understood.","'These foods have been sustaining communities here for thousands of years,' says Dr. Efua Quansah of the University of Ghana's nutrition faculty. 'What we are seeing now is science catching up to what our grandmothers already knew.' The work ahead is ensuring that the benefits stay in the communities that preserved these foods — and do not simply flow to international supplement companies."]},
+  {id:'a4',cat:'interview',cat_label:'Chef Interviews',title:"Nana Osei on Fire: 'There Is Nothing Between Me and the Truth When I Cook Over Coals'",author:'The FOODORA Journal',aimg:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=80&q=80',role:'Editorial Team',date:'Feb 6, 2026',read:'12 min',img:'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80',excerpt:"Ghana's most celebrated grill master on his 22-year relationship with charcoal, the philosophy of smoke, and why he thinks the gas cooker was the worst thing that ever happened to flavour.",
+    body:["We meet Chef Nana Osei at his stall in Kumasi's Kejetia market at 5:30 in the morning. He is already working — which is to say, he is already thinking. He moves around his charcoal setup with the unhurried certainty of a man who has had the same conversation with fire approximately ten thousand times.","'The problem with modern cooking,' he tells me without preamble, 'is that we have removed ourselves from the heat. We stand behind technology now. The gas burner, the induction hob. These are good tools. But they are between you and the food. When you cook over coals, there is nothing in between. Just you, the fire, and what you are making. You have to pay attention.'","Osei has been cooking over open fire since he was eight years old. He has never formally trained. He has cooked for state dinners, for music festivals, for weddings of four thousand people, and for a single journalist at five in the morning.","'Why do people want to know how I cook? They should be watching. Watching is the only way to learn this.' He demonstrates by holding his palm flat, four inches above the coals. 'This is how you know the temperature. No thermometer. Your body is the thermometer. Your hand has memory. After many years, it remembers everything.'","He has turned down three international restaurant offers in the past two years. 'The smoke goes somewhere when you put a hood over it,' he says, with the finality of a man who has settled this question entirely. 'And when the smoke goes, so does the meaning.'"]},
+  {id:'a5',cat:'travel',cat_label:'Travel & Taste',title:"72 Hours in Kumasi: A Food Pilgrim's Perfect Itinerary",author:'Abena Sarpong',aimg:'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=80&q=80',role:'Travel & Food Writer',date:'Jan 29, 2026',read:'7 min',img:'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80',excerpt:'Three days in the Ashanti capital, eating through Kejetia Market at dawn, a garden restaurant in Ahodwo, and a legendary chop bar that has served the same waakye for thirty-seven years.',
+    body:["You arrive into Kumasi and the first thing the city does is feed you. Not metaphorically — the smells of grilling corn, frying plantain, and warming suya begin approximately three minutes after your vehicle crosses the city boundary.","Day one begins before the sun. Kejetia Market at dawn is a different world from its afternoon self. A woman in the northeast corner has been making waakye since 4am. Her system is immaculate: five pots at different stages. A queue forms at 5:30. Eat this first. Eat it standing up, from a plastic plate, with shito so dark it's almost black. Nothing will compare.","Afternoon takes you to Restaurant Nkrabea in Ahodwo — a garden restaurant that looks like nothing from the road and everything from inside. The owner, Auntie Efua, has been perfecting her palm nut soup for thirty years. She will tell you this herself, unsolicited, and she will be right. Order the fufu. Eat without cutlery. This is the only appropriate response to what she has made.","The evening belongs to Kumasi's street food — kelewele from the stall at the Prempeh II roundabout, which has operated on the same spot since 1989, and grilled tilapia from the row of fish sellers along the road to Ayeduase. Bring a friend. Bring the time. This city rewards the unhurried."]},
+  {id:'a6',cat:'culture',cat_label:'Food Culture',title:'Shito: The Condiment That Contains All of Ghana',author:'Kofi Asare-Mensah',aimg:'https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=80&q=80',role:'Senior Contributor',date:'Jan 22, 2026',read:'6 min',img:'https://images.unsplash.com/photo-1600335895229-6e75511892c8?w=600&q=80',excerpt:'Every Ghanaian family has a shito recipe. Every recipe is the correct one. A meditation on condiment, identity, and the beautiful impossibility of standardisation.',
+    body:["The Ghanaian diaspora travels with many things — photos, documents — but the most essential luggage is invisible: the recipe for your family's shito, stored in the muscle memory of whoever makes it best, transported in the memory of everyone who has eaten it.","Shito is, at its simplest, a hot pepper sauce made from dried fish, dried prawns, chilli, ginger, and palm oil. At its most complicated, it is a philosophical statement about identity, belonging, and the irreducible specificity of home. No two shito recipes are identical. Every family considers theirs correct. They are all correct.","I have eaten shito in seventeen countries. From plastic sachets in supermarkets in London to clay pots in kitchens in Tamale. Commercial shito that tastes of nothing and family shito that tastes of everything — of a specific kitchen, a specific aunt, a specific Tuesday in a specific decade of a specific childhood.","The condiment is having a commercial moment. Ghanaian-run shito companies are now exporting to Europe, North America, and East Asia. What is preserved is the flavour profile. What is lost is the argument about whose flavour profile is better. That argument is, arguably, the point."]},
+  {id:'a7',cat:'recipe',cat_label:'Recipe Stories',title:'The Science of Perfect Jollof: What Temperature Actually Does to Rice',author:'Priscilla Ofori-Atta',aimg:'https://images.unsplash.com/photo-1621955964441-c173e01c135b?w=80&q=80',role:'Food Science Writer',date:'Jan 17, 2026',read:'9 min',img:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&q=80',excerpt:'We sent three batches of jollof to a food science lab and asked them to analyse what happens at 160°C, 180°C, and 200°C. The results will change how you cook rice forever.',
+    body:["The Jollof Wars have always been conducted in the vocabulary of patriotism, nostalgia, and tribal loyalty. Nobody had thought to conduct them in the vocabulary of food science. We decided to try.","Working with a food analysis laboratory, we prepared three identical batches of Ghanaian jollof rice, differentiated only by cooking temperature for the tomato base: 160°C, 180°C, and 200°C. The rice, stock, and spice ratios were held constant. A panel of twelve food scientists and twelve regular home cooks tasted them blind.","The results were striking. The 160°C base produced a brighter, more acidic flavour — the tomato retained its raw character. The 180°C base produced what tasters called 'balanced' and 'deep.' But the 200°C base — dangerously close to burning — produced the highest ratings from both panels.","'What people call a properly fried tomato base,' said Dr. Ama Owusu-Mensah, 'is technically a sauce that has undergone partial caramelisation and Maillard browning. The flavour compounds produced in this process are responsible for the characteristic smoky-sweet depth of good jollof. You cannot achieve it at lower temperatures. You can only get there by getting closer to the edge of burning than most cooks are comfortable with — and staying there, carefully, for a long time.'"]},
+  {id:'a8',cat:'culture',cat_label:'Food Culture',title:'The Fermentation Revolution Coming Out of Accra',author:'Abena Kumi-Frimpong',aimg:'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=80&q=80',role:'Contributing Editor',date:'Jan 10, 2026',read:'14 min',img:'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=600&q=80',excerpt:"Young chefs and food scientists in Accra are turning to Ghana's ancient fermentation traditions — not out of nostalgia, but out of a conviction that the answers to modern nutrition were written here long ago.",
+    body:["There is a word in Akan — dawadawa — that names both a fermented locust bean paste and the feeling of something arriving at exactly the right time. In Accra today, that word describes an entire culinary movement.","At Kokomu Lab in Osu, Kweku Frimpong has spent two years cataloguing over 60 varieties of traditional fermented Ghanaian foods. The probiotic count in well-made fermented kontomire exceeds many commercial yoghurts; the amino acid profile of fermented dawadawa rivals tempeh; and the fermented cassava in agbelima contains beneficial bacteria strains that European researchers are only beginning to describe.","This is not romantic heritage work. These are laboratory findings being published, debated, and sought out by international food companies. The fermentation happening in traditional Ghanaian households has been producing, for generations, exactly the kind of complex microbiome-supporting foods that modern nutritional science is now urgently recommending.","'We didn't invent fermentation as a trend,' Frimpong told me. 'We carried it through history, and now the world is catching up.' The question being asked in Accra's most interesting kitchens is not how to modernise tradition, but how to honour what was already modern."]},
+  {id:'a9',cat:'travel',cat_label:'Travel & Taste',title:'Roadside Eating in Northern Ghana: A Two-Week Food Diary',author:'Kofi Asare-Mensah',aimg:'https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=80&q=80',role:'Senior Contributor',date:'Dec 28, 2025',read:'11 min',img:'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=600&q=80',excerpt:'Two weeks eating exclusively from roadside stalls between Tamale and Bolgatanga. What we found challenged everything we thought we knew about simplicity, flavour, and what fine dining actually means.',
+    body:["The first rule of eating in Northern Ghana is that you eat when the food is ready, not when you are hungry. The second is that you eat what is offered, because what is offered has been prepared with a specificity and care that no menu can replicate.","We drove north from Accra on a Monday and arrived in Tamale on a Wednesday, having stopped forty-seven times. The roadside food culture between Kumasi and Tamale is so dense, so varied, and so consistently excellent that stopping is almost involuntary. Smoked fish. Yam chips. Guinea fowl marinated in something smoky and complicated.","The northern food tradition — based on millet, sorghum, guinea fowl, shea butter, and dawadawa — is distinct from the south in every meaningful way. Shea butter, used here as a cooking medium, creates a flavour that palm oil simply cannot replicate: nuttier, more complex, with a finish that lingers.","At a chop bar forty kilometres south of Bolgatanga, a woman named Adisa served us TZ with a dried fish stew that had been cooking since five in the morning. It was two in the afternoon. Nine hours. The depth of flavour that nine hours of careful, low simmering produces is not something I can adequately describe. I will say only that I have eaten at two-Michelin-star restaurants that did not make me feel what that bowl made me feel."]},
+  {id:'a10',cat:'travel',cat_label:'Travel & Taste',title:"Inside the Volta Region's Last Traditional Smokehouse",author:'Kweku Asare',aimg:'https://images.unsplash.com/photo-1566554273541-37a9ca77b91f?w=80&q=80',role:'Contributing Writer',date:'Jan 5, 2026',read:'6 min',img:'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=600&q=80',excerpt:'In the village of Dzemeni, on the banks of Lake Volta, a family has been smoking tilapia by the same method for four generations.',
+    body:["The smokehouse does not look like much from the road. A low structure of mud brick and corrugated iron, blackened with thirty years of accumulated smoke, set back from the shore of Lake Volta by perhaps twenty metres. Inside, in the specific permanent twilight created by smoke and shade, ten thousand fish are being made into something that will last for months.","The Adzah family has been smoking tilapia on this spot since 1941. The current operation is run by Comfort Adzah, 68, and her daughter Akosua, 39. The method has not changed. The tilapia are split, salted, and laid on wooden racks over smouldering palm kernel shells.","The smoke is thick and deliberate — not the incidental byproduct of flame but the entire point of the process, a chemical transformation that removes moisture while depositing flavour compounds that no industrial process has successfully replicated.","The smoked fish from this smokehouse supplies restaurants in Accra, Kumasi, and Tamale. Comfort Adzah has no website. Her customers — most of whom have been buying from her for decades — simply know when she will have fish, because she has always had fish at the same time, in the same quantities, for as long as anyone can remember."]},
+  {id:'a11',cat:'interview',cat_label:'Chef Interviews',title:"Esi Kumi on Reinventing the Ghanaian Dessert: 'We Deserve Fine Dining Too'",author:'The FOODORA Journal',aimg:'https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=80&q=80',role:'Editorial Team',date:'Jan 12, 2026',read:'10 min',img:'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=600&q=80',excerpt:"Ghana's most inventive pastry chef on plantain soufflé, the snobbery of European dessert culture, and why she believes the Ghanaian sweet tooth has been systematically underestimated.",
+    body:["Esi Kumi's kitchen smells of cardamom and caramelising plantain and something I cannot identify but immediately want to eat. She is making a soufflé base when I arrive, whisking with a focused, rhythmic energy that suggests she is in conversation with something I cannot hear.","'The problem,' she says without stopping, 'is that people think Ghanaian food doesn't have a dessert tradition. This is wrong. We have a very sophisticated sweet tradition. What we don't have is the Western vocabulary to describe it, and so it was not described, and so it was assumed not to exist. I am trying to describe it now.'","Her plantain soufflé has been described by a visiting Parisian pastry chef as 'technically flawless and more interesting than anything I make.' She received this compliment with gracious indifference. 'I know it is good,' she said. 'I didn't need him to confirm it.'","Her ingredients are exclusively Ghanaian: ripe plantain, coconut palm sugar, shea butter, dark cocoa from Ghanaian beans, ginger, clove. Her techniques are classical European patisserie. The result is something that doesn't fit neatly into either tradition — which is, she says, precisely the point.","'I want people who have always thought Ghanaian food ends with the soup to discover that it doesn't. I want my grandmother's chin-chin, elevated to the point where a table in Paris would pay for it and a grandmother in Kumasi would recognise it as hers. That is the distance I am trying to close.'"]},
+  {id:'a12',cat:'culture',cat_label:'Food Culture',title:"Makola Market at Dawn: A Portrait of Where Accra's Food Actually Begins",author:'Afia Mensah-Korsah',aimg:'https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=80&q=80',role:'Senior Food Editor',date:'Dec 15, 2025',read:'9 min',img:'https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600&q=80',excerpt:"A portrait of Accra's largest market in the hour before it opens — when the real decisions about the city's food are being made, by women who have been at this since three in the morning.",
+    body:["The women of Makola Market have been at work for hours by the time the market officially opens. You see this if you arrive at four in the morning — which I did, three Tuesdays in a row.","Trucks from the Ashanti Region bring in yam and plantain. Smaller vehicles from Weija deliver fish. Women who have driven through the night from the north carry groundnuts and the flat, dark cakes of fermented dawadawa that are the flavour foundation of much of Accra's cooking.","The women who run this operation — almost exclusively women, the market queens of Accra's informal economy — do so with an efficiency and expertise that would be recognisable in any logistics company on earth. They know prices. They know relationships. They know which supplier has had a bad harvest. They know which restaurants will buy which quantities.","What they are doing, in these pre-dawn hours, is making decisions about what Accra will eat today. Every restaurant meal, every home-cooked dinner, every street food plate is downstream of the transactions happening in the darkness of Makola Market before the city wakes up. The supply chain of Ghanaian cuisine runs through these women's hands, and has for generations."]},
+];
+
+/* STATE */
+let activecat='all';
+
+function filterCat(cat){
+  activecat=cat;
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.toggle('active',p.dataset.cat===cat||(cat==='all'&&p.dataset.cat==='all')));
+  renderArticles();
+}
+document.querySelectorAll('.cat-pill').forEach(p=>p.addEventListener('click',()=>filterCat(p.dataset.cat)));
+
+/* RENDER */
+function renderArticles(){
+  const list=activecat==='all'?ARTICLES:ARTICLES.filter(a=>a.cat===activecat);
+  document.getElementById('art-count').textContent=list.length;
+  const bc={'culture':'b-culture','interview':'b-interview','health':'b-health','travel':'b-travel','recipe':'b-recipe'};
+  document.getElementById('articles-grid').innerHTML=list.map((a,i)=>`
+    <div class="article-card${a.wide?' wide':''} anim" style="animation-delay:${(i%4)*.07}s" onclick="openArticle('${a.id}')">
+      <div class="ac-img">
+        <img src="${a.img}" alt="${a.title}" loading="lazy"/>
+        <span class="ac-badge ${bc[a.cat]||'b-recipe'}">${a.cat_label}</span>
+      </div>
+      <div class="ac-body">
+        <div class="ac-kicker">${a.cat_label}</div>
+        <div class="ac-title">${a.title}</div>
+        <div class="ac-excerpt">${a.excerpt}</div>
+        <div class="ac-footer">
+          <div class="ac-author"><div class="ac-author-dot"><img src="${a.aimg}" alt="${a.author}"/></div><span class="ac-author-name">${a.author}</span></div>
+          <span class="ac-meta">${a.read} · ${a.date}</span>
+          <span class="ac-read-link">Read →</span>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('#articles-grid .anim').forEach(el=>observer.observe(el));
+}
+
+/* OPEN ARTICLE */
+function openArticle(id){
+  const a=ARTICLES.find(x=>x.id===id);
+  if(!a)return;
+  document.getElementById('reader-nav-title').textContent=a.title;
+  document.getElementById('reader-body').innerHTML=`
+    <img class="reader-hero" src="${a.img.replace('w=600','w=1200')}" alt="${a.title}" loading="lazy"/>
+    <div class="r-kicker">${a.cat_label}</div>
+    <h1 class="r-h1">${a.title}</h1>
+    <div class="r-byline">
+      <div class="r-byline-chef"><img src="${a.aimg}" alt="${a.author}"/>${a.author} · ${a.role}</div>
+      <span class="r-sep">·</span><span class="r-meta">${a.read} read</span>
+      <span class="r-sep">·</span><span class="r-meta">${a.date}</span>
+    </div>
+    <div class="r-body">
+      ${a.body.map((p,i)=>i===2?`<p>${p}</p><div class="r-pullquote">${a.excerpt.split('.')[0]}.</div>`:`<p>${p}</p>`).join('')}
+    </div>
+    <div class="r-footer">
+      <span style="font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-dim);">Filed under</span>
+      <span class="r-tag">${a.cat_label}</span>
+      <span style="margin-left:auto;font-size:.58rem;letter-spacing:.15em;color:var(--text-dim);">FOODORA Journal</span>
+    </div>`;
+  document.getElementById('reader-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('reader-body').scrollTop=0;
+}
+
+document.getElementById('reader-close').addEventListener('click',()=>{
+  document.getElementById('reader-overlay').classList.remove('open');
+  document.body.style.overflow='';
+});
+
+/* NEWSLETTER */
+document.getElementById('nl-btn').addEventListener('click',()=>{
+  const v=document.getElementById('nl-email').value.trim();
+  if(!v||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){showToast('Please enter a valid email');return;}
+  document.getElementById('nl-email').value='';
+  showToast('Subscribed! Welcome to the digest.');
+});
+
+/* LOAD MORE */
+document.getElementById('load-more').addEventListener('click',()=>showToast('All articles are loaded'));
+
+/* CURSOR */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.transform=`translate(${mx-3.5}px,${my-3.5}px)`;});
+(function ar(){rx+=(mx-rx-17)*.13;ry+=(my-ry-17)*.13;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(ar);})();
+
+/* NAV */
+window.addEventListener('scroll',()=>document.getElementById('main-nav').classList.toggle('scrolled',scrollY>40));
+
+/* HAMBURGER */
+const hb=document.getElementById('hamburger'),mm=document.getElementById('mobile-menu');
+hb.addEventListener('click',()=>{hb.classList.toggle('open');mm.classList.toggle('open');});
+mm.querySelectorAll('a,button').forEach(el=>el.addEventListener('click',()=>{hb.classList.remove('open');mm.classList.remove('open');}));
+
+/* SCROLL ANIM */
+const observer=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:.07});
+document.querySelectorAll('.anim').forEach(el=>observer.observe(el));
+
+/* TOAST */
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+/* INIT */
+renderArticles();
+</script>
+</body>
+</html>

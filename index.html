@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOODORA — Food & Fresh Produce Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@100;300;400&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── HIGH VIBRATIONAL LIGHT PALETTE ──────────────────────── */
+    :root {
+      --void: #ffffff;
+      --deep: #f8f6f1;
+      --aura: #f0ece0;
+      --gold: #a0722a;
+      --gold-light: #c8941a;
+      --jade: #1a7a4e;
+      --jade-dim: #0f5535;
+      --jade-light: #2dbd7a;
+      --saffron: #c87010;
+      --crimson: #b03030;
+      --cream: #1a1208;
+      --mist: rgba(160,114,42,0.07);
+      --glow: rgba(26,122,78,0.08);
+      --text: #2a2018;
+      --text-dim: #7a6a50;
+      --border: rgba(160,114,42,0.18);
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Josefin Sans', sans-serif;
+    }
+
+    /* ─── RESET ─────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--void);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ──────────────────────────────────────────── */
+    #cursor {
+      width: 8px; height: 8px;
+      background: var(--jade);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transition: transform 0.1s ease;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transition: transform 0.18s ease, width 0.2s, height 0.2s, border-color 0.2s;
+    }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring {
+      width: 56px; height: 56px;
+      border-color: var(--jade);
+    }
+    @media (max-width: 768px) { #cursor, #cursor-ring { display: none; } body { cursor: auto; } }
+
+    /* ─── SACRED GEOMETRY BACKGROUND ────────────────────────────── */
+    #sacred-canvas {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+      opacity: 0.2;
+    }
+
+    /* ─── NOISE OVERLAY ──────────────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.4;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* ─── MAIN WRAPPER ───────────────────────────────────────────── */
+    .wrapper { position: relative; z-index: 2; }
+
+    /* ─── NAV ────────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 0 5vw;
+      height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid transparent;
+      transition: background 0.5s, border-color 0.5s, backdrop-filter 0.5s;
+    }
+    nav.scrolled {
+      background: rgba(255,255,255,0.92);
+      border-color: var(--border);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 2px 24px rgba(160,114,42,0.08);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-decoration: none;
+      line-height: 1;
+    }
+    .nav-logo span { font-style: italic; color: var(--jade); }
+    .nav-links {
+      display: flex; align-items: center; gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--jade);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--jade); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 0.55rem 1.4rem;
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: none;
+      transition: background 0.3s, color 0.3s;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--void); }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: none; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 1px;
+      background: var(--gold);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed; inset: 0; top: 72px;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(30px);
+      z-index: 999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    .mobile-menu.open {
+      display: flex;
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-menu a {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--cream);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--jade); }
+
+    @media (max-width: 900px) {
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+    }
+
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 5vw 80px;
+      gap: 4rem;
+      position: relative;
+    }
+    .hero-text { position: relative; }
+    .hero-eyebrow {
+      font-family: var(--font-body);
+      font-size: 0.62rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--jade);
+      margin-bottom: 1.8rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--jade);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      margin-bottom: 2rem;
+    }
+    .hero-title .italic { font-style: italic; color: var(--gold); }
+    .hero-title .accent { color: var(--jade); }
+    .hero-sub {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      line-height: 2;
+      color: var(--text-dim);
+      max-width: 420px;
+      margin-bottom: 3rem;
+    }
+    .hero-actions { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--jade);
+      color: #ffffff;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--jade-dim); transform: translateY(-2px); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.9rem 2.2rem;
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      display: inline-block;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--jade); color: var(--jade); }
+
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-img-frame {
+      width: 100%;
+      height: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-img-frame::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(26,122,78,0.08), rgba(160,114,42,0.05), rgba(200,160,32,0.06));
+      z-index: 1;
+    }
+    .hero-img-frame::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 50%;
+      background: linear-gradient(to top, var(--void), transparent);
+      z-index: 2;
+    }
+    .img-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #e8f0ea, #eef5ec, #e4ede6);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 1rem;
+      position: relative;
+    }
+    .img-placeholder-icon {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+    .img-placeholder-text {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .hero-badge {
+      position: absolute; top: 2rem; right: 2rem;
+      width: 90px; height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      z-index: 3;
+      animation: spin-slow 20s linear infinite;
+    }
+    .hero-badge-inner {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .hero-badge-sub {
+      font-size: 0.45rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    /* Floating stats */
+    .hero-stats {
+      position: absolute; bottom: -1rem; left: -1rem;
+      display: flex; gap: 1px;
+      z-index: 5;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--border);
+      padding: 1rem 1.4rem;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(160,114,42,0.1);
+    }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 0.3rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; padding: 100px 5vw 60px; gap: 2rem; }
+      .hero-visual { height: auto; width: 100%; }
+      .hero-img-frame { height: auto; aspect-ratio: 4/3; min-height: 240px; }
+      .hero-stats { position: static; margin-top: 1rem; }
+    }
+    @media (max-width: 500px) {
+      .hero-img-frame { aspect-ratio: 1/1; }
+      .hero-stats { flex-wrap: wrap; }
+      .stat-box { flex: 1; min-width: 80px; }
+    }
+
+    /* ─── SECTION BASE ───────────────────────────────────────────── */
+    section { padding: 100px 5vw; position: relative; }
+    .section-eyebrow {
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--jade);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-eyebrow::before {
+      content: '';
+      display: block; width: 30px; height: 1px;
+      background: var(--jade);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.05;
+      margin-bottom: 1.5rem;
+    }
+    .section-title .italic { font-style: italic; color: var(--gold); }
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 0;
+    }
+
+    /* ─── MARQUEE ────────────────────────────────────────────────── */
+    .marquee-wrap {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0;
+      overflow: hidden;
+      background: var(--mist);
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 30s linear infinite;
+    }
+    .marquee-item {
+      display: flex; align-items: center; gap: 2rem;
+      padding: 0 2rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .marquee-item .dot { color: var(--jade); font-size: 1rem; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ─── CATEGORIES GRID ────────────────────────────────────────── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .cat-card {
+      background: var(--void);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s, box-shadow 0.4s;
+      cursor: none;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .cat-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--glow);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .cat-card:hover { background: #f5fbf7; box-shadow: inset 0 0 0 1px rgba(26,122,78,0.25), 0 8px 32px rgba(26,122,78,0.08); }
+    .cat-card:hover::before { opacity: 1; }
+    .cat-card:hover .cat-arrow { transform: translate(4px, -4px); }
+    .cat-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+      filter: saturate(0.7);
+    }
+    .cat-num {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+    .cat-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+    }
+    .cat-desc {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      line-height: 1.9;
+    }
+    .cat-arrow {
+      position: absolute; bottom: 1.5rem; right: 1.5rem;
+      color: var(--jade);
+      font-size: 1rem;
+      transition: transform 0.3s;
+    }
+
+    @media (max-width: 768px) {
+      .categories-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ─── FEATURED VENDORS ───────────────────────────────────────── */
+    .vendors-section { background: var(--deep); }
+    .vendors-scroll {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .vendor-card {
+      background: var(--void);
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .vendor-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: linear-gradient(160deg, #ddf0e6, #e8f5ec, #d8f0e2);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .vendor-img::after {
+      content: '';
+      position: absolute; inset: 0;
+      
+    }
+    .vendor-info {
+      padding: 1.5rem;
+    }
+    .vendor-tag {
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--jade);
+      margin-bottom: 0.5rem;
+    }
+    .vendor-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+    }
+    .vendor-meta {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+    }
+    .vendor-rating {
+      display: flex; align-items: center; gap: 0.4rem;
+      margin-top: 0.8rem;
+    }
+    .stars { color: var(--saffron); font-size: 0.7rem; letter-spacing: 0.1em; }
+    .rating-num { font-size: 0.6rem; color: var(--text-dim); }
+
+    @media (max-width: 900px) {
+      .vendors-scroll { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .vendors-scroll { grid-template-columns: 1fr; }
+    }
+
+    /* ─── PRODUCE MARKETPLACE ────────────────────────────────────── */
+    .produce-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .produce-feature {
+      background: var(--deep);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+      min-height: 500px;
+    }
+    .produce-feature-img {
+      width: 100%; height: 100%;
+      background: linear-gradient(145deg, #d4eedd, #e0f5e8, #c8e8d4);
+      display: flex; align-items: center; justify-content: center;
+      position: absolute; inset: 0;
+    }
+    .produce-feature-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(255,255,255,0.92), transparent 60%, rgba(255,255,255,0.5));
+      z-index: 1;
+    }
+    .produce-feature-content {
+      position: absolute; bottom: 3rem; left: 3rem;
+      z-index: 2;
+    }
+    .produce-list {
+      background: var(--deep);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+      gap: 1px;
+      background: var(--border);
+    }
+    .produce-item {
+      background: var(--void);
+      padding: 2rem 1.5rem;
+      cursor: none;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .produce-item:hover { background: #f5fbf7; box-shadow: inset 0 0 0 1px rgba(26,122,78,0.2); }
+    .produce-emoji { font-size: 1.8rem; margin-bottom: 0.8rem; display: block; filter: saturate(0.8); }
+    .produce-item-name {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--cream);
+      margin-bottom: 0.3rem;
+    }
+    .produce-item-price {
+      font-size: 0.65rem;
+      color: var(--jade);
+      letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 768px) {
+      .produce-grid { grid-template-columns: 1fr; }
+      .produce-feature { min-height: 300px; }
+      .produce-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ─── CHEF BOOKING ───────────────────────────────────────────── */
+    .chef-section {
+      background: var(--deep);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .chef-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      margin-top: 4rem;
+    }
+    .chef-visual {
+      position: relative;
+    }
+    .chef-img-wrap {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: linear-gradient(160deg, #d8ede0, #e4f5e8, #cce5d8);
+      position: relative;
+      overflow: hidden;
+    }
+    .chef-img-wrap::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(26,122,78,0.08), transparent, rgba(160,114,42,0.06));
+    }
+    .chef-accent-box {
+      position: absolute; bottom: -1.5rem; right: -1.5rem;
+      width: 120px;
+      background: var(--jade);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .chef-accent-num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--void);
+      line-height: 1;
+    }
+    .chef-accent-label {
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.75);
+      text-transform: uppercase;
+    }
+    .chef-list {
+      display: flex; flex-direction: column; gap: 0;
+    }
+    .chef-item {
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 0;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: none;
+      transition: padding-left 0.3s;
+    }
+    .chef-item:hover { padding-left: 0.5rem; }
+    .chef-item-info {}
+    .chef-item-name {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--cream);
+      margin-bottom: 0.2rem;
+    }
+    .chef-item-spec {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .chef-item-price {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--gold);
+    }
+
+    @media (max-width: 900px) {
+      .chef-layout { grid-template-columns: 1fr; gap: 3rem; }
+    }
+
+    /* ─── RECIPES ────────────────────────────────────────────────── */
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .recipe-card {
+      background: var(--void);
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+    }
+    .recipe-lock {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--border);
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      z-index: 2;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+    .recipe-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: linear-gradient(145deg, #f0e8d0, #f5eed8, #eae0c4);
+    }
+    .recipe-body {
+      padding: 1.5rem;
+    }
+    .recipe-tag {
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--saffron);
+      margin-bottom: 0.6rem;
+    }
+    .recipe-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+    .recipe-meta {
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .recipe-price {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .recipe-cost { font-family: var(--font-display); font-size: 1rem; color: var(--jade); }
+    .recipe-btn {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      background: none; border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      cursor: none;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .recipe-btn:hover { border-color: var(--jade); color: var(--jade); }
+
+    @media (max-width: 768px) {
+      .recipes-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 769px) and (max-width: 1100px) {
+      .recipes-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ─── BLOG ───────────────────────────────────────────────────── */
+    .blog-section { background: var(--deep); }
+    .blog-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .blog-feature {
+      background: var(--void);
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+    }
+    .blog-feature-img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: linear-gradient(135deg, #e8f0d8, #f0ead4, #dce8d0);
+    }
+    .blog-feature-body { padding: 2rem; }
+    .blog-side {
+      background: var(--void);
+      display: flex; flex-direction: column;
+      gap: 1px;
+      background: transparent;
+    }
+    .blog-side-item {
+      background: var(--void);
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      cursor: none;
+      flex: 1;
+      transition: background 0.3s;
+    }
+    .blog-side-item:hover { background: #f5fbf7; }
+    .blog-tag { font-size: 0.55rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--jade); margin-bottom: 0.5rem; }
+    .blog-title { font-family: var(--font-display); font-size: 1rem; color: var(--cream); line-height: 1.3; margin-bottom: 0.5rem; }
+    .blog-author { font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.1em; }
+    .blog-paid {
+      display: inline-block;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--saffron);
+      color: #ffffff;
+      padding: 0.2rem 0.5rem;
+      margin-left: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .blog-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── HOW IT WORKS ───────────────────────────────────────────── */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .step-card {
+      background: var(--void);
+      padding: 3rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .step-num {
+      font-family: var(--font-display);
+      font-size: 5rem;
+      font-style: italic;
+      color: rgba(160,114,42,0.08);
+      position: absolute;
+      top: 1rem; right: 1rem;
+      line-height: 1;
+    }
+    .step-icon { font-size: 1.5rem; margin-bottom: 1.5rem; display: block; filter: saturate(0.7); }
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      color: var(--cream);
+      margin-bottom: 0.8rem;
+    }
+    .step-desc { font-size: 0.65rem; color: var(--text-dim); line-height: 1.9; letter-spacing: 0.08em; }
+
+    @media (max-width: 900px) {
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 500px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── CTA BANNER ─────────────────────────────────────────────── */
+    .cta-banner {
+      background: linear-gradient(135deg, #f0ece0, #e8f5ec, #f5f0e4);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 100px 5vw;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, rgba(26,122,78,0.07) 0%, transparent 70%);
+    }
+    .cta-banner h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 300;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .cta-banner h2 .italic { font-style: italic; color: var(--gold); }
+    .cta-banner p {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: var(--text-dim);
+      margin-bottom: 3rem;
+      position: relative;
+    }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* ─── VENDOR JOIN ────────────────────────────────────────────── */
+    .vendor-join {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+    .join-card {
+      background: var(--deep);
+      padding: 4rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .join-card:first-child { background: linear-gradient(135deg, #eaf7f0, #f5fdf8, #e0f5ea); }
+    .join-card:last-child { background: linear-gradient(135deg, #fdf5e4, #fff8ec, #f8f0d8); }
+    .join-card::before {
+      content: '';
+      position: absolute; top: -50%; right: -20%;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      opacity: 0.4;
+    }
+    .join-eyebrow { font-size: 0.6rem; letter-spacing: 0.3em; color: var(--jade); text-transform: uppercase; margin-bottom: 1rem; }
+    .join-title { font-family: var(--font-display); font-size: 2rem; color: var(--cream); font-weight: 300; margin-bottom: 1rem; line-height: 1.1; }
+    .join-title .italic { font-style: italic; color: var(--gold); }
+    .join-desc { font-size: 0.68rem; color: var(--text-dim); line-height: 2; margin-bottom: 2.5rem; }
+    .join-perks { list-style: none; margin-bottom: 2.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+    .join-perks li { font-size: 0.65rem; color: var(--text); letter-spacing: 0.08em; display: flex; gap: 0.8rem; align-items: flex-start; }
+    .join-perks li::before { content: '◈'; color: var(--jade); flex-shrink: 0; }
+
+    @media (max-width: 768px) {
+      .vendor-join { grid-template-columns: 1fr; }
+      .join-card { padding: 3rem 2rem; }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────────────── */
+    footer {
+      background: var(--deep);
+      border-top: 1px solid var(--border);
+      padding: 80px 5vw 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 5rem;
+    }
+    .footer-brand {}
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .footer-tagline {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      line-height: 2;
+      letter-spacing: 0.1em;
+      max-width: 260px;
+      margin-bottom: 2rem;
+    }
+    .footer-social { display: flex; gap: 0.8rem; }
+    .social-link {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.75rem;
+      transition: border-color 0.3s, color 0.3s;
+    }
+    .social-link:hover { border-color: var(--jade); color: var(--jade); }
+    .footer-col-title {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+    .footer-links a { color: var(--text-dim); text-decoration: none; font-size: 0.65rem; letter-spacing: 0.08em; transition: color 0.3s; }
+    .footer-links a:hover { color: var(--jade); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-copy { font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.1em; }
+    .footer-legal { display: flex; gap: 2rem; }
+    .footer-legal a { font-size: 0.6rem; color: var(--text-dim); text-decoration: none; transition: color 0.3s; }
+    .footer-legal a:hover { color: var(--cream); }
+
+    @media (max-width: 900px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    }
+    @media (max-width: 500px) {
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── NEWSLETTER ─────────────────────────────────────────────── */
+    .newsletter {
+      border: 1px solid var(--border);
+      padding: 2rem;
+      background: var(--mist);
+      margin-bottom: 5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .newsletter-text {}
+    .newsletter-title { font-family: var(--font-display); font-size: 1.2rem; color: var(--cream); margin-bottom: 0.3rem; }
+    .newsletter-sub { font-size: 0.62rem; color: var(--text-dim); letter-spacing: 0.1em; }
+    .newsletter-form { display: flex; gap: 0; flex-shrink: 0; }
+    .newsletter-input {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 0.8rem 1.5rem;
+      width: 240px;
+      outline: none;
+    }
+    .newsletter-input::placeholder { color: var(--text-dim); }
+    .newsletter-input:focus { border-color: var(--jade); }
+    .newsletter-submit {
+      background: var(--jade);
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.8rem 1.5rem;
+      cursor: none;
+      transition: background 0.3s;
+    }
+    .newsletter-submit:hover { background: var(--jade-dim); }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────────────── */
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .anim { opacity: 0; }
+    .anim.visible { animation: fade-up 0.8s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    /* ─── UTILITY ────────────────────────────────────────────────── */
+    .text-jade { color: var(--jade); }
+    .text-gold { color: var(--gold); }
+    .mt-1 { margin-top: 1rem; }
+    .img-ph-large {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0.8rem;
+      min-height: 120px;
+    }
+    .img-ph-large .ph-icon { font-size: 2.5rem; opacity: 0.2; }
+    .img-ph-large .ph-text { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-dim); opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Sacred Geometry Canvas -->
+<canvas id="sacred-canvas"></canvas>
+
+<div class="wrapper">
+
+  <!-- ───── NAV ───────────────────────────────────────────────── -->
+  <nav id="main-nav">
+    <a href="#" class="nav-logo">F<span>oo</span>dora</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="produce.html">Produce</a></li>
+      <li><a href="chef.html">Chefs</a></li>
+      <li><a href="recipe.html">Recipes</a></li>
+      <li><a href="blog.html">Blog</a></li>
+      <li><a href="vendor.html" class="nav-cta">Join as Vendor</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html" class="mobile-link">Home</a>
+    <a href="produce.html" class="mobile-link">Produce</a>
+    <a href="chef.html" class="mobile-link">Chefs</a>
+    <a href="recipe.html" class="mobile-link">Recipes</a>
+    <a href="blog.html" class="mobile-link">Blog</a>
+    <a href="vendor.html" class="mobile-link" class="btn-primary">Join as Vendor</a>
+  </div>
+
+  <!-- ───── HERO ──────────────────────────────────────────────── -->
+  <section class="hero" id="home">
+  <div class="hero-text anim">
+      <p class="hero-eyebrow">Excellence in Every Harvest</p>
+      <h1 class="hero-title">
+        The <span class="italic">ultimate</span><br>
+        culinary<br>
+        <span class="accent">ecosystem</span>
+      </h1>
+      <p class="hero-sub">
+        Bridge the distance between your table and the world’s most dedicated food artisans. 
+        Secure premium produce, book professional private chefs, and access expert techniques — all within a single, streamlined experience.
+      </p>
+      <div class="hero-actions">
+        <a href="produce.html" class="btn-primary">Access the Market</a>
+        <a href="vendor.html" class="btn-ghost">Partner With Us</a>
+      </div>
+    </div>
+
+
+    <div class="hero-visual anim" style="animation-delay: 0.2s">
+      <div class="hero-img-frame">
+        <img src="img/food2.gif" alt="FOODORA — Fresh Food Marketplace" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      </div>
+      <div class="hero-badge">
+        <div class="hero-badge-inner">∞</div>
+        <div class="hero-badge-sub">Pure<br>Nourishment</div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-num">100<span style="color:var(--jade);font-size:1.2rem">+</span></div>
+          <div class="stat-label">Vendors</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">10<span style="color:var(--jade);font-size:1.2rem">k</span></div>
+          <div class="stat-label">Meals Served</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4.9</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── MARQUEE ───────────────────────────────────────────── -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item"><span class="dot">◈</span> Food Ordering <span class="dot">◈</span> Fresh Produce <span class="dot">◈</span> Chef Bookings <span class="dot">◈</span> Digital Recipes <span class="dot">◈</span> Restaurant Reservations <span class="dot">◈</span> Catering Services <span class="dot">◈</span> Nutritionist Blog <span class="dot">◈</span> Farm-to-Table <span class="dot">◈</span> Private Dining <span class="dot">◈</span> Street Food <span class="dot">◈</span> Fine Dining</div>
+      <div class="marquee-item"><span class="dot">◈</span> Food Ordering <span class="dot">◈</span> Fresh Produce <span class="dot">◈</span> Chef Bookings <span class="dot">◈</span> Digital Recipes <span class="dot">◈</span> Restaurant Reservations <span class="dot">◈</span> Catering Services <span class="dot">◈</span> Nutritionist Blog <span class="dot">◈</span> Farm-to-Table <span class="dot">◈</span> Private Dining <span class="dot">◈</span> Street Food <span class="dot">◈</span> Fine Dining</div>
+    </div>
+  </div>
+
+  <!-- ───── CATEGORIES ────────────────────────────────────────── -->
+<section id="marketplace">
+  <div class="section-eyebrow">Services Built for You</div>
+  <h2 class="section-title">One destination,<br>every <span class="italic">exceptional meal</span></h2>
+  
+  <div class="categories-grid">
+    
+    <!-- 01: Food Ordering -->
+    <a href="#" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.0s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        </div>
+        <span class="cat-num">01</span>
+        <div class="cat-title">On-Demand Dining</div>
+        <div class="cat-desc">Browse a curated selection of local restaurants, bakeries, and talented street vendors. <br> Enjoy high-quality meals prepared with care and delivered straight to your door.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+    <!-- 02: Fresh Produce -->
+    <a href="produce.html" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.1s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8h-2c0-1.5-1.5-3-3-3l-4 4c-3 3-3 7-3 7Z"/><path d="M11 20H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h5"/><path d="M7 13v-3"/></svg>
+        </div>
+        <span class="cat-num">02</span>
+        <div class="cat-title">Farm-Fresh Groceries</div>
+        <div class="cat-desc">Source the finest seasonal fruits, vegetables, and organic honey directly from local farms. <br> Support sustainable growers and bring the honest taste of the harvest to your kitchen.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+    <!-- 03: Chef Bookings -->
+    <a href="chef.html" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.2s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+        </div>
+        <span class="cat-num">03</span>
+        <div class="cat-title">Private Chef Hire</div>
+        <div class="cat-desc">Book professional chefs to create unforgettable dining experiences in the comfort of your home. <br> From intimate dinners to special celebrations, enjoy a personalized menu tailored to your taste.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+    <!-- 04: Digital Recipes -->
+    <a href="recipe.html" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.3s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+        </div>
+        <span class="cat-num">04</span>
+        <div class="cat-title">Masterclass Recipes</div>
+        <div class="cat-desc">Access step-by-step digital guides and secret techniques from industry-leading culinary experts. <br> Learn how to select the best ingredients and cook restaurant-quality meals for your family.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+    <!-- 05: Catering Services -->
+    <a href="#" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.4s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        </div>
+        <span class="cat-num">05</span>
+        <div class="cat-title">Professional Catering</div>
+        <div class="cat-desc">Host effortless events with custom catering packages, from office lunches to large-scale banquets. <br> We handle every detail, ensuring your guests enjoy beautiful food and impeccable service.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+    <!-- 06: Food Blog -->
+    <a href="blog.html" style="text-decoration: none; color: inherit; display: block;">
+      <div class="cat-card anim" style="animation-delay: 0.5s">
+        <div class="cat-icon">
+          <svg xmlns="http://www.w3.org" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <span class="cat-num">06</span>
+        <div class="cat-title">Insights & Wellness</div>
+        <div class="cat-desc">Discover helpful tips on nutrition, seasonal cooking, and healthy living from our community of experts. <br> Stay informed with stories that celebrate the joy of good food and a balanced lifestyle.</div>
+        <span class="cat-arrow">↗</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+
+
+<style>.cat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  color: var(--radiant-gold); /* Using the gold from ALP Aegis */
+  margin-bottom: 1.5rem;
+  background: rgba(212, 175, 55, 0.05); /* Very light gold glow */
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.cat-card:hover .cat-icon {
+  background: var(--radiant-gold);
+  color: #fff;
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.cat-icon svg {
+  width: 28px;
+  height: 28px;
+}
+</style>
+
+
+  <!-- ───── VENDORS ────────────────────────────────────────────── -->
+<section class="vendors-section" id="vendors-showcase">
+  <div class="section-eyebrow">Featured Vendors</div>
+  <h2 class="section-title">The keepers of<br><span class="italic">flavour</span></h2>
+
+  <div class="vendors-scroll">
+
+    <!-- Vendor 1 -->
+    <div class="vendor-card anim">
+      <div class="vendor-img">
+        <img src="img/v1.png"
+             alt="Warm African restaurant interior with golden lighting and wooden textures"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <div class="vendor-info">
+        <div class="vendor-tag">Restaurant</div>
+        <div class="vendor-name">The Golden Pot</div>
+        <div class="vendor-meta">Accra · West African Cuisine</div>
+        <div class="vendor-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.9 (128)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor 2 -->
+    <div class="vendor-card anim" style="animation-delay:0.1s">
+      <div class="vendor-img">
+        <img src="img/v2.png"
+             alt="Lush organic farm field at sunrise with fresh green crops"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <div class="vendor-info">
+        <div class="vendor-tag">Farmer</div>
+        <div class="vendor-name">Green Earth Farm</div>
+        <div class="vendor-meta">Eastern Region · Organic Produce</div>
+        <div class="vendor-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">5.0 (84)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor 3 -->
+    <div class="vendor-card anim" style="animation-delay:0.2s">
+      <div class="vendor-img">
+        <img src="img/v3.png"
+             alt="Professional chef plating gourmet fusion cuisine in modern kitchen"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <div class="vendor-info">
+        <div class="vendor-tag">Chef</div>
+        <div class="vendor-name">Chef Akosua M.</div>
+        <div class="vendor-meta">Private Chef · Fusion Specialist</div>
+        <div class="vendor-rating">
+          <span class="stars">★★★★★</span>
+          <span class="rating-num">4.8 (67)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vendor 4 -->
+    <div class="vendor-card anim" style="animation-delay:0.3s">
+      <div class="vendor-img">
+        <img src="img/v4.png"
+             alt="Elegant rooftop bar at sunset with cocktails and city skyline view"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <div class="vendor-info">
+        <div class="vendor-tag">Bar & Kitchen</div>
+        <div class="vendor-name">Rooftop 33</div>
+        <div class="vendor-meta">Kumasi · Tapas & Cocktails</div>
+        <div class="vendor-rating">
+          <span class="stars">★★★★☆</span>
+          <span class="rating-num">4.6 (201)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:3rem;">
+    <a href="vendor.html" class="btn-ghost">View All Vendors →</a>
+  </div>
+</section>
+
+  <!-- ───── PRODUCE MARKETPLACE ───────────────────────────────── -->
+ <section id="produce">
+  <div class="section-eyebrow">Fresh Produce</div>
+  <h2 class="section-title">From the earth,<br><span class="italic">to your table</span></h2>
+
+  <div class="produce-grid">
+
+    <div class="produce-feature">
+      <div class="produce-feature-img">
+        <img src="img/p1.png"
+             alt="Fresh root vegetables and citrus arranged on rustic wooden table in warm sunlight"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="produce-feature-overlay"></div>
+
+      <div class="produce-feature-content">
+        <div class="section-eyebrow" style="margin-bottom:0.5rem;">In Season Now</div>
+        <h3 style="font-family:var(--font-display);font-size:1.8rem;color:var(--cream);font-weight:300;margin-bottom:0.5rem;">
+          Harmattan<br><em style="color:var(--gold)">Harvest</em>
+        </h3>
+        <p style="font-size:0.65rem;color:var(--text-dim);max-width:280px;line-height:1.9;margin-bottom:1.5rem;">
+          Root vegetables, citrus, and dry-season greens. Sourced fresh from verified local farms — delivered within 24 hours.
+        </p>
+        <a href="produce.html" class="btn-primary">Shop Seasonal</a>
+      </div>
+    </div>
+
+    <div class="produce-list">
+
+      <div class="produce-item">
+        <img src="img/pa1.png"
+             alt="Fresh green broccoli with water droplets"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Broccoli</div>
+        <div class="produce-item-price">GH₵ 12 / kg</div>
+      </div>
+
+      <div class="produce-item">
+        <img src="img/pa2.png"
+             alt="Ripe red tomatoes in wooden basket"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Tomatoes</div>
+        <div class="produce-item-price">GH₵ 8 / kg</div>
+      </div>
+
+      <div class="produce-item">
+        <img src="img/pa3.png"
+             alt="Fresh whole tilapia fish on market ice"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Fresh Tilapia</div>
+        <div class="produce-item-price">GH₵ 45 / kg</div>
+      </div>
+
+      <div class="produce-item">
+        <img src="img/pa4.png"
+             alt="Raw goat meat cuts on dark stone surface"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Goat Meat</div>
+        <div class="produce-item-price">GH₵ 85 / kg</div>
+      </div>
+
+      <div class="produce-item">
+        <img src="img/pa5.png"
+             alt="Fresh yellow plantains stacked naturally"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Plantain</div>
+        <div class="produce-item-price">GH₵ 5 / bunch</div>
+      </div>
+
+      <div class="produce-item">
+        <img src="img/pa6.png"
+             alt="Golden raw honey in glass jar with dipper"
+             style="width:48px;height:48px;border-radius:12px;object-fit:cover;margin-right:1rem;">
+        <div class="produce-item-name">Wild Honey</div>
+        <div class="produce-item-price">GH₵ 60 / jar</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+  <!-- ───── CHEF BOOKING ───────────────────────────────────────── -->
+<section class="chef-section" id="chefs">
+  <div class="section-eyebrow">Chef & Cook Services</div>
+  <h2 class="section-title">Bring mastery<br><span class="italic">to your home</span></h2>
+
+  <div class="chef-layout">
+
+    <div class="chef-visual anim">
+      <div class="chef-img-wrap">
+        <img src="img/c1.png"
+             alt="Professional African chef plating gourmet dish in warm ambient kitchen lighting"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+
+      <div class="chef-accent-box">
+        <div class="chef-accent-num">100+</div>
+        <div class="chef-accent-label">Verified Chefs</div>
+      </div>
+    </div>
+
+    <div>
+      <p style="font-size:0.7rem;color:var(--text-dim);line-height:2;letter-spacing:0.1em;margin-bottom:2rem;">
+        Our network of curated chefs bring restaurant-quality dining to your living room, office, or event. Browse profiles, review specialties, and book with confidence.
+      </p>
+
+      <div class="chef-list">
+
+        <div class="chef-item">
+          <img src="img/c5.png"
+               alt="Chef cooking Ghanaian and continental fusion cuisine"
+               style="width:56px;height:56px;border-radius:16px;object-fit:cover;margin-right:1rem;">
+          <div class="chef-item-info">
+            <div class="chef-item-name">Chef Kwame Asante</div>
+            <div class="chef-item-spec">Ghanaian · Continental Fusion</div>
+          </div>
+          <div class="chef-item-price">from GH₵ 400</div>
+        </div>
+
+        <div class="chef-item">
+          <img src="img/c3.png"
+               alt="Pastry chef decorating elegant desserts"
+               style="width:56px;height:56px;border-radius:16px;object-fit:cover;margin-right:1rem;">
+          <div class="chef-item-info">
+            <div class="chef-item-name">Chef Ama Boateng</div>
+            <div class="chef-item-spec">Pastry · French-trained</div>
+          </div>
+          <div class="chef-item-price">from GH₵ 350</div>
+        </div>
+
+        <div class="chef-item">
+          <img src="img/c2.png"
+               alt="Outdoor BBQ chef grilling over open flame at sunset"
+               style="width:56px;height:56px;border-radius:16px;object-fit:cover;margin-right:1rem;">
+          <div class="chef-item-info">
+            <div class="chef-item-name">Chef Nana Yaw</div>
+            <div class="chef-item-spec">BBQ · Outdoor Specialist</div>
+          </div>
+          <div class="chef-item-price">from GH₵ 500</div>
+        </div>
+
+        <div class="chef-item">
+          <img src="img/c6.png"
+               alt="Plant-based gourmet dish beautifully plated"
+               style="width:56px;height:56px;border-radius:16px;object-fit:cover;margin-right:1rem;">
+          <div class="chef-item-info">
+            <div class="chef-item-name">Chef Efua Mensah</div>
+            <div class="chef-item-spec">Vegan · Plant-based Cuisine</div>
+          </div>
+          <div class="chef-item-price">from GH₵ 300</div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:2rem;">
+        <a href="chef.html" class="btn-primary">Book a Chef</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+  <!-- ───── RECIPES ────────────────────────────────────────────── -->
+<section id="recipes">
+  <div class="section-eyebrow">Digital Recipes</div>
+  <h2 class="section-title">Unlock the <span class="italic">art</span><br>of the kitchen</h2>
+
+  <div class="recipes-grid">
+
+    <!-- Light Soup -->
+    <div class="recipe-card anim">
+      <div class="recipe-lock">🔒</div>
+
+      <div class="recipe-img">
+        <img src="img/r1.png"
+             alt="Rich West African light soup in clay bowl with herbs and warm lighting"
+             style="width:100%; aspect-ratio:16/9; object-fit:cover;">
+      </div>
+
+      <div class="recipe-body">
+        <div class="recipe-tag">Chef's Special · West African</div>
+        <div class="recipe-title">Grandma's Light Soup with Oheneba Spice Blend</div>
+        <div class="recipe-meta">By Chef Akosua · 14 ingredients · 2h 30min</div>
+
+        <div class="recipe-price">
+          <span class="recipe-cost">GH₵ 25</span>
+          <button class="recipe-btn">Unlock Recipe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jollof -->
+    <div class="recipe-card anim" style="animation-delay:0.1s">
+      <div class="recipe-lock">🔒</div>
+
+      <div class="recipe-img">
+        <img src="img/r2.png"
+             alt="Smoky jollof rice in cast iron pot with grilled chicken and vibrant color"
+             style="width:100%; aspect-ratio:16/9; object-fit:cover;">
+      </div>
+
+      <div class="recipe-body">
+        <div class="recipe-tag">Premium · Fusion</div>
+        <div class="recipe-title">Jollof Rice — The Authentic Smoke-Kiss Method</div>
+        <div class="recipe-meta">By Chef Kwame · 18 ingredients · 3h 15min</div>
+
+        <div class="recipe-price">
+          <span class="recipe-cost">GH₵ 35</span>
+          <button class="recipe-btn">Unlock Recipe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Garden Egg Stew -->
+    <div class="recipe-card anim" style="animation-delay:0.2s">
+
+      <div class="recipe-img">
+        <img src="img/r3.png"
+             alt="Plant-based stew with fresh herbs and vegetables beautifully plated"
+             style="width:100%; aspect-ratio:16/9; object-fit:cover;">
+      </div>
+
+      <div class="recipe-body">
+        <div class="recipe-tag">Free · Plant-Based</div>
+        <div class="recipe-title">Garden Egg Stew with Roasted Groundnut Drizzle</div>
+        <div class="recipe-meta">By Chef Efua · 9 ingredients · 45min</div>
+
+        <div class="recipe-price">
+          <span class="recipe-cost text-jade">Free</span>
+          <button class="recipe-btn">View Recipe</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center;margin-top:3rem;">
+    <a href="recipe.html" class="btn-ghost">Browse All Recipes →</a>
+  </div>
+</section>
+
+  <!-- ───── BLOG ───────────────────────────────────────────────── -->
+<section class="blog-section" id="blog">
+  <div class="section-eyebrow">The FOODORA Blog</div>
+  <h2 class="section-title">Nourish your<br><span class="italic">knowledge</span></h2>
+
+  <div class="blog-grid">
+
+    <!-- Featured Article -->
+    <div class="blog-feature anim">
+
+      <div class="blog-feature-img">
+        <img src="img/b0.png"
+             alt="Seasonal vegetables arranged neatly on rustic table in natural light"
+             style="width:100%; aspect-ratio:16/9; object-fit:cover;">
+      </div>
+
+      <div class="blog-feature-body">
+        <div class="blog-tag">Nutrition · Free</div>
+
+        <div class="blog-title" style="font-size:1.4rem;">
+          Eating with the Seasons: What Ghana’s Harvest Can Teach Us About Better Health
+        </div>
+
+        <p style="font-size:0.65rem;color:var(--text-dim);line-height:1.9;margin:0.8rem 0;">
+          Eating foods that are in season can improve digestion, boost energy, and support overall health. Nutritionist Dr. Abena Asare explains how to choose the right foods at the right time of year.
+        </p>
+
+        <div class="blog-author">Dr. Abena Asare — Nutritionist · 12 min read</div>
+
+        <div style="margin-top:1.2rem;">
+          <a href="" class="btn-ghost" style="font-size:0.6rem;padding:0.6rem 1.2rem;">Read Article</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Articles -->
+    <div class="blog-side">
+
+      <div class="blog-side-item">
+        <img src="img/b2.png"
+             alt="Fresh ripe tomatoes in local open market"
+             style="width:100%; height:120px; object-fit:cover; border-radius:16px; margin-bottom:1rem;">
+        <div class="blog-tag">Farming <span class="blog-paid">Premium</span></div>
+        <div class="blog-title">When to Buy Tomatoes: A Simple Seasonal Guide for Accra Markets</div>
+        <div class="blog-author">Farmer Kofi A. · 6 min read</div>
+      </div>
+
+      <div class="blog-side-item">
+        <img src="img/b1.png"
+             alt="Colorful street food served in bowls at outdoor stall"
+             style="width:100%; height:120px; object-fit:cover; border-radius:16px; margin-bottom:1rem;">
+        <div class="blog-tag">Chefs</div>
+        <div class="blog-title">5 Street Foods You Should Try in Kumasi</div>
+        <div class="blog-author">Food Blogger Serwaa O. · 4 min read</div>
+      </div>
+
+      <div class="blog-side-item">
+        <img src="img/b4.png"
+             alt="Healthy balanced meal with vegetables and grains on wooden table"
+             style="width:100%; height:120px; object-fit:cover; border-radius:16px; margin-bottom:1rem;">
+        <div class="blog-tag">Health <span class="blog-paid">Premium</span></div>
+        <div class="blog-title">Food Allergies in Ghana: What to Know and How to Stay Safe</div>
+        <div class="blog-author">Nutritionist Dr. Mensah · 8 min read</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div style="text-align:center;margin-top:3rem;">
+    <a href="blog.html" class="btn-ghost">Explore All Articles →</a>
+  </div>
+</section>
+
+  <!-- ───── HOW IT WORKS ──────────────────────────────────────── -->
+ <section>
+  <div class="section-eyebrow">How It Works</div>
+  <h2 class="section-title">Simple as<br><span class="italic">breathing</span></h2>
+
+  <div class="steps-grid">
+
+    <!-- Step 01 -->
+    <div class="step-card anim">
+      <div class="step-num">01</div>
+
+      <div class="step-icon">
+        <!-- Search Icon -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+
+      <div class="step-title">Discover</div>
+      <div class="step-desc">
+        Browse vendors, chefs, farmers, restaurants, and recipes. 
+        Filter by location, cuisine, dietary preference, or price.
+      </div>
+    </div>
+
+    <!-- Step 02 -->
+    <div class="step-card anim" style="animation-delay:0.1s">
+      <div class="step-num">02</div>
+
+      <div class="step-icon">
+        <!-- Cart Icon -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </div>
+
+      <div class="step-title">Select</div>
+      <div class="step-desc">
+        Add to cart, book a chef, reserve a table, or unlock a recipe. 
+        Everything in one seamless flow.
+      </div>
+    </div>
+
+    <!-- Step 03 -->
+    <div class="step-card anim" style="animation-delay:0.2s">
+      <div class="step-num">03</div>
+
+      <div class="step-icon">
+        <!-- Credit Card Icon -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="1" y="4" width="22" height="16" rx="2"></rect>
+          <line x1="1" y1="10" x2="23" y2="10"></line>
+        </svg>
+      </div>
+
+      <div class="step-title">Pay Securely</div>
+      <div class="step-desc">
+        Multiple payment methods. Transparent pricing. 
+        No hidden fees. Your transaction is protected.
+      </div>
+    </div>
+
+    <!-- Step 04 -->
+    <div class="step-card anim" style="animation-delay:0.3s">
+      <div class="step-num">04</div>
+
+      <div class="step-icon">
+        <!-- Sparkle / Delivery Icon -->
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"></polygon>
+        </svg>
+      </div>
+
+      <div class="step-title">Receive & Enjoy</div>
+      <div class="step-desc">
+        Fresh produce delivered. Meals at your door. 
+        Chefs at your table. Recipes in your pocket.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+  <!-- ───── CTA BANNER ─────────────────────────────────────────── -->
+  <div class="cta-banner">
+    <h2>The world of food,<br><span class="italic">elevated</span></h2>
+    <p>Begin your journey with FOODORA. Order your first meal, unlock a recipe, or book a private chef today.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-primary">Start Ordering Now</a>
+      <a href="produce.html" class="btn-ghost">Explore the Marketplace</a>
+    </div>
+  </div>
+
+  <!-- ───── VENDOR JOIN ────────────────────────────────────────── -->
+  <section id="vendors">
+    <div class="section-eyebrow">Grow With Us</div>
+    <h2 class="section-title">Your food,<br><span class="italic">your storefront</span></h2>
+    <div class="vendor-join">
+      <div class="join-card anim">
+        <div class="join-eyebrow">For Restaurants & Vendors</div>
+        <div class="join-title">Open your<br><span class="italic">digital doors</span></div>
+        <div class="join-desc">From street food to five-star dining — list your menu, receive orders, manage your storefront, and grow your reach across Ghana.</div>
+        <ul class="join-perks">
+          <li>Verified vendor badge and storefront profile</li>
+          <li>Real-time order management dashboard</li>
+          <li>Ratings, reviews, and customer analytics</li>
+          <li>Featured promotions for increased visibility</li>
+          <li>Google Maps listing support for no-digital vendors</li>
+        </ul>
+        <a href="vendor.html" class="btn-primary">Apply as Vendor</a>
+      </div>
+      <div class="join-card anim" style="animation-delay:0.15s">
+        <div class="join-eyebrow">For Chefs, Bloggers & Farmers</div>
+        <div class="join-title">Monetize your<br><span class="italic">mastery</span></div>
+        <div class="join-desc">Sell your signature recipes, offer private bookings, or publish premium blog content. FOODORA gives you the platform to build a sustainable culinary income.</div>
+        <ul class="join-perks">
+          <li>Sell curated digital recipes directly to consumers</li>
+          <li>Accept private chef & event bookings</li>
+          <li>Publish free or paid blog content</li>
+          <li>Farmer storefronts for direct produce sales</li>
+          <li>Commission-based, transparent revenue model</li>
+        </ul>
+        <a href="creator.html" class="btn-primary" style="background:var(--gold);color:var(--void);">Join as Creator</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── FOOTER ─────────────────────────────────────────────── -->
+  <footer>
+    <div class="newsletter">
+      <div class="newsletter-text">
+        <div class="newsletter-title">The FOODORA Dispatch</div>
+        <div class="newsletter-sub">Seasonal produce alerts, new chefs, exclusive recipes — delivered to your inbox.</div>
+      </div>
+      <form class="newsletter-form" onsubmit="return false;">
+        <input class="newsletter-input" type="email" placeholder="your@email.com" />
+        <button class="newsletter-submit" type="submit">Subscribe</button>
+      </form>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">FOODORA</div>
+        <div class="footer-tagline">A multi-vendor food marketplace connecting consumers with the full ecosystem of food — from farm to fork, street to fine dining.</div>
+        <div class="footer-social">
+          <a class="social-link" href="#" aria-label="Facebook">f</a>
+          <a class="social-link" href="#" aria-label="Instagram">ig</a>
+          <a class="social-link" href="#" aria-label="X / Twitter">x</a>
+          <a class="social-link" href="#" aria-label="Snapchat">sc</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Marketplace</div>
+        <ul class="footer-links">
+          <li><a href="#">Food Ordering</a></li>
+          <li><a href="produce.html">Fresh Produce</a></li>
+          <li><a href="recipe.html">Digital Recipes</a></li>
+          <li><a href="#">Catering</a></li>
+          <li><a href="#">Restaurants</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Services</div>
+        <ul class="footer-links">
+          <li><a href="chef.html">Book a Chef</a></li>
+          <li><a href="blog.html">Food Blog</a></li>
+          <li><a href="#">Vendor Storefronts</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About FOODORA</a></li>
+          <li><a href="vendor.html">Become a Vendor</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 FOODORA. All rights reserved.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookie Policy</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /wrapper -->
+
+<script>
+  /* ─── CURSOR ──────────────────────────────────────────── */
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  });
+
+  function animRing() {
+    rx += (mx - rx - 18) * 0.14;
+    ry += (my - ry - 18) * 0.14;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  /* ─── NAV SCROLL ──────────────────────────────────────── */
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ─── HAMBURGER ───────────────────────────────────────── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.querySelectorAll('.mobile-link, .mobile-menu .btn-primary').forEach(el => {
+    el.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  /* ─── SACRED GEOMETRY CANVAS ──────────────────────────── */
+  const canvas = document.getElementById('sacred-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let t = 0;
+  function drawSacred() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const maxR = Math.min(canvas.width, canvas.height) * 0.45;
+
+    // Flower of Life rings
+    ctx.lineWidth = 0.4;
+    for (let ring = 1; ring <= 7; ring++) {
+      const r = (maxR / 7) * ring;
+      ctx.strokeStyle = `rgba(160,114,42,${0.08 - ring * 0.008})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Rotating Merkaba (Star of David structure)
+    const spoke = 6;
+    const baseR = maxR * 0.38;
+    ctx.strokeStyle = `rgba(26,122,78,0.1)`;
+    ctx.lineWidth = 0.6;
+    for (let i = 0; i < spoke; i++) {
+      const angle = (Math.PI * 2 / spoke) * i + t * 0.004;
+      const x1 = cx + Math.cos(angle) * baseR;
+      const y1 = cy + Math.sin(angle) * baseR;
+      const opp = angle + Math.PI;
+      const x2 = cx + Math.cos(opp + t * 0.004) * baseR;
+      const y2 = cy + Math.sin(opp + t * 0.004) * baseR;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Outer rotating triangle
+    ctx.strokeStyle = `rgba(160,114,42,0.06)`;
+    ctx.lineWidth = 0.5;
+    for (let tri = 0; tri < 2; tri++) {
+      const offset = (Math.PI * 2 / 3);
+      const rot = t * 0.002 * (tri === 0 ? 1 : -1) + (tri * Math.PI / 3);
+      ctx.beginPath();
+      for (let v = 0; v < 3; v++) {
+        const a = rot + offset * v;
+        const px = cx + Math.cos(a) * maxR * 0.48;
+        const py = cy + Math.sin(a) * maxR * 0.48;
+        v === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Small orbiting dots
+    const numDots = 12;
+    for (let d = 0; d < numDots; d++) {
+      const angle = (Math.PI * 2 / numDots) * d + t * 0.006;
+      const r = maxR * 0.42;
+      const dx = cx + Math.cos(angle) * r;
+      const dy = cy + Math.sin(angle) * r;
+      ctx.fillStyle = d % 3 === 0 ? 'rgba(26,122,78,0.25)' : 'rgba(160,114,42,0.18)';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    t++;
+    requestAnimationFrame(drawSacred);
+  }
+  drawSacred();
+
+  /* ─── SCROLL ANIMATIONS ───────────────────────────────── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.anim').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

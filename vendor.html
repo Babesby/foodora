@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Open Your Storefront — FOODORA Vendors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Josefin+Sans:wght@100;300;400;600&display=swap" rel="stylesheet"/>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+  /* ════════════════════════════════════════════════════
+     ROOT TOKENS — Warm saffron / turmeric / earth / jade
+  ════════════════════════════════════════════════════ */
+  :root {
+    --void: #fffdf8;
+    --deep: #faf6ec;
+    --parchment: #f5ede0;
+    --aura: #ede4d0;
+    --ink: #0d0b07;
+    --cream: #1c1408;
+    --text: #2c1f0e;
+    --text-dim: #7a6040;
+    --gold: #b8860b;
+    --gold-light: #e4c46a;
+    --gold-dim: rgba(184,134,11,.12);
+    --saffron: #e07b00;
+    --saffron-dim: rgba(224,123,0,.09);
+    --jade: #1a7a4e;
+    --jade-light: #22a065;
+    --jade-dim: rgba(26,122,78,.11);
+    --spice: #9b3a22;
+    --spice-dim: rgba(155,58,34,.09);
+    --turmeric: #d4900a;
+    --paprika: #c44a1c;
+    --border: rgba(184,134,11,.18);
+    --border-soft: rgba(184,134,11,.09);
+    --font-disp: 'Cormorant Garamond', serif;
+    --font-body: 'Josefin Sans', sans-serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --shadow-gold: 0 8px 48px rgba(184,134,11,.14);
+    --shadow-sm: 0 4px 24px rgba(28,20,8,.08);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 300;
+    letter-spacing: .04em;
+    cursor: none;
+    overflow-x: hidden;
+  }
+  img { max-width: 100%; display: block; }
+  a { text-decoration: none; color: inherit; }
+  button { font-family: var(--font-body); cursor: none; }
+  input, select, textarea { font-family: var(--font-body); }
+
+  /* grain overlay */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: .3;
+  }
+
+  /* ════════════════════════════════════════════════════
+     CURSOR
+  ════════════════════════════════════════════════════ */
+  #cursor { width: 8px; height: 8px; background: var(--saffron); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; mix-blend-mode: multiply; transition: transform .1s; }
+  #cursor-ring { width: 36px; height: 36px; border: 1px solid rgba(184,134,11,.35); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transition: width .22s var(--ease-out), height .22s var(--ease-out), border-color .2s; }
+  body:has(a:hover) #cursor-ring,
+  body:has(button:hover) #cursor-ring { width: 56px; height: 56px; border-color: var(--saffron); }
+  @media (max-width: 768px) { #cursor, #cursor-ring { display: none; } body { cursor: auto; } }
+
+  /* ════════════════════════════════════════════════════
+     NAV
+  ════════════════════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    height: 72px; padding: 0 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: background .5s, border-color .5s, box-shadow .5s;
+  }
+  nav.scrolled {
+    background: rgba(255,253,248,.96);
+    border-color: var(--border);
+    backdrop-filter: blur(24px);
+    box-shadow: 0 2px 32px rgba(184,134,11,.07);
+  }
+  .nav-logo { font-family: var(--font-disp); font-size: 1.75rem; font-weight: 300; letter-spacing: .18em; color: var(--gold); }
+  .nav-logo span { font-style: italic; color: var(--jade); }
+  .nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--text-dim); font-size: .67rem; letter-spacing: .18em; text-transform: uppercase; transition: color .3s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--saffron); transition: width .3s; }
+  .nav-links a:hover { color: var(--saffron); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a.active { color: var(--saffron); }
+  .nav-links a.active::after { width: 100%; }
+  .nav-actions { display: flex; align-items: center; gap: .8rem; }
+  .nav-cta { padding: .55rem 1.5rem; font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; border: 1.5px solid var(--saffron); color: var(--saffron); background: transparent; transition: background .3s, color .3s; }
+  .nav-cta:hover { background: var(--saffron); color: #fff; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 1px; background: var(--gold); transition: transform .3s, opacity .3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .mobile-menu { display: none; position: fixed; inset: 0; top: 72px; background: rgba(255,253,248,.97); backdrop-filter: blur(30px); z-index: 999; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .mobile-menu.open { display: flex; opacity: 1; pointer-events: all; }
+  .mobile-menu a { font-family: var(--font-disp); font-size: 2rem; color: var(--cream); letter-spacing: .1em; transition: color .3s; }
+  .mobile-menu a:hover { color: var(--saffron); }
+  @media (max-width: 900px) { .nav-links, .nav-actions { display: none; } .hamburger { display: flex; } }
+
+  /* ════════════════════════════════════════════════════
+     HERO
+  ════════════════════════════════════════════════════ */
+  .hero {
+    min-height: 100vh; padding-top: 72px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    overflow: hidden; position: relative;
+  }
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 7vw 5vw 7vw 7vw;
+    background: var(--cream);
+    position: relative; overflow: hidden;
+  }
+  /* subtle radial warm glow */
+  .hero-left::before {
+    content: '';
+    position: absolute; top: -20%; left: -10%;
+    width: 70%; height: 70%;
+    background: radial-gradient(circle, rgba(224,123,0,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-left::after {
+    content: '';
+    position: absolute; bottom: -10%; right: -5%;
+    width: 50%; height: 50%;
+    background: radial-gradient(circle, rgba(26,122,78,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: .8rem;
+    font-size: .52rem; letter-spacing: .5em; text-transform: uppercase;
+    color: var(--saffron); margin-bottom: 2rem;
+  }
+  .hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--saffron); }
+  .hero-h1 {
+    font-family: var(--font-disp);
+    font-size: clamp(2.8rem, 5vw, 5.5rem);
+    font-weight: 300; line-height: .9;
+    color: #f5e8d0; margin-bottom: 2rem;
+    position: relative; z-index: 1;
+  }
+  .hero-h1 em { font-style: italic; color: var(--saffron); }
+  .hero-sub {
+    font-size: .72rem; line-height: 2.3; letter-spacing: .09em;
+    color: rgba(245,232,208,.52);
+    max-width: 420px; margin-bottom: 3rem;
+    border-left: 2px solid var(--saffron);
+    padding-left: 1.4rem;
+    position: relative; z-index: 1;
+  }
+  .hero-cta-row { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; position: relative; z-index: 1; }
+  .btn-primary {
+    background: var(--saffron); color: #fff; border: none;
+    padding: 1rem 2.2rem; font-size: .63rem; letter-spacing: .22em; text-transform: uppercase;
+    transition: background .3s, transform .2s;
+    display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .btn-primary:hover { background: #b86000; transform: translateY(-1px); }
+  .btn-ghost-light {
+    background: transparent; color: rgba(245,232,208,.55);
+    border: 1px solid rgba(245,232,208,.2);
+    padding: 1rem 2.2rem; font-size: .63rem; letter-spacing: .22em; text-transform: uppercase;
+    transition: border-color .3s, color .3s;
+  }
+  .btn-ghost-light:hover { border-color: rgba(245,232,208,.5); color: rgba(245,232,208,.9); }
+  .hero-stat-row {
+    display: flex; gap: 2.5rem; margin-top: 4rem;
+    padding-top: 2rem; border-top: 1px solid rgba(245,232,208,.12);
+    position: relative; z-index: 1;
+  }
+  .hero-stat-num { font-family: var(--font-disp); font-size: 2.2rem; color: var(--gold-light); line-height: 1; }
+  .hero-stat-label { font-size: .52rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,232,208,.4); margin-top: .3rem; }
+  .hero-right { position: relative; overflow: hidden; background: var(--parchment); }
+  .hero-right-img { width: 100%; height: 100%; object-fit: cover; transition: transform 10s ease; }
+  .hero:hover .hero-right-img { transform: scale(1.04); }
+  .hero-right-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(28,20,8,.08) 0%, rgba(28,20,8,.35) 100%);
+  }
+  .hero-float {
+    position: absolute; bottom: 2rem; left: 2rem; right: 2rem;
+    background: rgba(255,253,248,.92); backdrop-filter: blur(20px);
+    padding: 1.4rem 1.6rem;
+    border-top: 2px solid var(--saffron);
+    box-shadow: var(--shadow-gold);
+  }
+  .hf-label { font-size: .48rem; letter-spacing: .35em; text-transform: uppercase; color: var(--saffron); margin-bottom: .5rem; }
+  .hf-quote { font-family: var(--font-disp); font-size: 1.05rem; font-style: italic; color: var(--cream); line-height: 1.4; margin-bottom: .6rem; }
+  .hf-attrib { font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { height: 50vw; min-height: 260px; }
+    .hero-left { padding: 5rem 5vw 4rem; }
+    .hero-stat-row { gap: 1.5rem; }
+  }
+  @media (max-width: 480px) { .hero-h1 { font-size: 2.6rem; } .hero-stat-row { flex-wrap: wrap; gap: 1.2rem; } }
+
+  /* ════════════════════════════════════════════════════
+     TICKER
+  ════════════════════════════════════════════════════ */
+  .ticker-wrap { overflow: hidden; background: var(--saffron); padding: .7rem 0; }
+  .ticker-track { display: flex; width: max-content; animation: tick 28s linear infinite; }
+  @keyframes tick { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+  .ticker-item { display: flex; align-items: center; gap: 2rem; padding: 0 2rem; white-space: nowrap; font-size: .55rem; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .td { color: rgba(255,255,255,.3); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION WRAPPER
+  ════════════════════════════════════════════════════ */
+  .section-wrap { padding: 6rem 7vw; }
+  .section-label {
+    font-size: .52rem; letter-spacing: .5em; text-transform: uppercase;
+    color: var(--saffron); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .8rem;
+  }
+  .section-label::before { content: ''; width: 20px; height: 1px; background: var(--saffron); }
+  .section-h2 {
+    font-family: var(--font-disp);
+    font-size: clamp(2rem, 4vw, 4rem);
+    font-weight: 300; line-height: 1; color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+  .section-h2 em { font-style: italic; color: var(--saffron); }
+  .section-sub { font-size: .7rem; color: var(--text-dim); line-height: 2.3; letter-spacing: .08em; max-width: 560px; }
+  @media (max-width: 768px) { .section-wrap { padding: 4rem 5vw; } }
+
+  /* ════════════════════════════════════════════════════
+     WHY JOIN — Feature grid
+  ════════════════════════════════════════════════════ */
+  .why-section { background: var(--deep); }
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); margin-top: 4rem; }
+  .why-card {
+    background: var(--void); padding: 2.5rem 2rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    transition: background .3s;
+    position: relative; overflow: hidden;
+  }
+  .why-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: var(--saffron);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s var(--ease-out);
+  }
+  .why-card:hover { background: var(--parchment); }
+  .why-card:hover::before { transform: scaleX(1); }
+  .why-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--saffron-dim); border: 1px solid rgba(224,123,0,.18); font-size: 1.1rem; }
+  .why-title { font-family: var(--font-disp); font-size: 1.25rem; color: var(--cream); line-height: 1.2; }
+  .why-desc { font-size: .64rem; color: var(--text-dim); line-height: 2.2; letter-spacing: .07em; }
+  @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .why-grid { grid-template-columns: 1fr; } }
+
+  /* ════════════════════════════════════════════════════
+     STOREFRONT SHOWCASE
+  ════════════════════════════════════════════════════ */
+  .showcase-section { background: var(--void); }
+  .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+  .showcase-visual { position: relative; }
+  .sv-main { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+  .sv-float {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    width: 55%; background: var(--void);
+    padding: 1.2rem;
+    box-shadow: var(--shadow-gold);
+    border-top: 2px solid var(--jade);
+  }
+  .svf-label { font-size: .48rem; letter-spacing: .3em; text-transform: uppercase; color: var(--jade); margin-bottom: .4rem; }
+  .svf-name { font-family: var(--font-disp); font-size: 1rem; color: var(--cream); margin-bottom: .3rem; }
+  .svf-stars { font-size: .8rem; color: var(--saffron); letter-spacing: .1em; margin-bottom: .2rem; }
+  .svf-meta { font-size: .55rem; color: var(--text-dim); letter-spacing: .08em; }
+  .showcase-content {}
+  .sc-feature-list { list-style: none; display: flex; flex-direction: column; gap: .9rem; margin-top: 2rem; }
+  .sc-feature-item { display: flex; align-items: flex-start; gap: .9rem; }
+  .sc-check { width: 20px; height: 20px; background: var(--jade-dim); border: 1px solid rgba(26,122,78,.25); display: flex; align-items: center; justify-content: center; font-size: .65rem; color: var(--jade); flex-shrink: 0; margin-top: .1rem; }
+  .sc-feature-text { font-size: .65rem; color: var(--text-dim); line-height: 2; letter-spacing: .07em; }
+  .sc-feature-text strong { font-weight: 600; color: var(--cream); }
+  @media (max-width: 860px) { .showcase-grid { grid-template-columns: 1fr; gap: 3rem; } .sv-float { right: 0; } }
+
+  /* ════════════════════════════════════════════════════
+     PRICING TIERS
+  ════════════════════════════════════════════════════ */
+  .pricing-section { background: var(--cream); }
+  .pricing-section .section-h2 { color: #f5e8d0; }
+  .pricing-section .section-sub { color: rgba(245,232,208,.5); }
+  .pricing-section .section-label { color: var(--gold-light); }
+  .pricing-section .section-label::before { background: var(--gold-light); }
+  .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 4rem; }
+  .tier-card {
+    background: rgba(255,253,248,.04); border: 1px solid rgba(184,134,11,.2);
+    padding: 2.5rem; position: relative; overflow: hidden;
+    transition: border-color .35s, background .35s;
+  }
+  .tier-card.featured {
+    background: rgba(224,123,0,.08); border-color: var(--saffron);
+  }
+  .tier-badge {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    font-size: .45rem; letter-spacing: .25em; text-transform: uppercase;
+    background: var(--saffron); color: #fff; padding: .25rem .7rem;
+  }
+  .tier-name { font-family: var(--font-disp); font-size: 1.8rem; color: #f5e8d0; margin-bottom: .3rem; }
+  .tier-tagline { font-size: .6rem; color: rgba(245,232,208,.45); letter-spacing: .12em; margin-bottom: 1.8rem; }
+  .tier-price { display: flex; align-items: baseline; gap: .4rem; margin-bottom: .4rem; }
+  .tier-currency { font-family: var(--font-disp); font-size: 1.5rem; color: var(--gold-light); }
+  .tier-amount { font-family: var(--font-disp); font-size: 3.5rem; color: var(--gold-light); line-height: 1; }
+  .tier-period { font-size: .58rem; color: rgba(245,232,208,.4); letter-spacing: .12em; }
+  .tier-free { font-family: var(--font-disp); font-size: 2.5rem; color: var(--jade-light); margin-bottom: .4rem; }
+  .tier-divider { height: 1px; background: rgba(184,134,11,.15); margin: 1.5rem 0; }
+  .tier-features { list-style: none; display: flex; flex-direction: column; gap: .7rem; margin-bottom: 2rem; }
+  .tf-item { display: flex; align-items: flex-start; gap: .7rem; font-size: .62rem; color: rgba(245,232,208,.55); letter-spacing: .07em; line-height: 1.8; }
+  .tf-item.included { color: rgba(245,232,208,.8); }
+  .tf-dot { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .55rem; flex-shrink: 0; margin-top: .15rem; }
+  .tf-dot.on { background: var(--jade-dim); color: var(--jade-light); border: 1px solid rgba(26,122,78,.3); }
+  .tf-dot.off { background: rgba(255,255,255,.05); color: rgba(245,232,208,.25); border: 1px solid rgba(255,255,255,.08); }
+  .tier-btn { width: 100%; padding: .9rem; font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; border: none; transition: background .3s, transform .2s; }
+  .tier-btn-free { background: rgba(26,122,78,.2); color: var(--jade-light); border: 1px solid rgba(26,122,78,.35); }
+  .tier-btn-free:hover { background: rgba(26,122,78,.35); }
+  .tier-btn-premium { background: var(--saffron); color: #fff; }
+  .tier-btn-premium:hover { background: #b86000; transform: translateY(-1px); }
+  @media (max-width: 700px) { .tier-grid { grid-template-columns: 1fr; } }
+
+  /* ════════════════════════════════════════════════════
+     APPLICATION FORM
+  ════════════════════════════════════════════════════ */
+  .apply-section { background: var(--parchment); }
+  .apply-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 6rem; align-items: start; margin-top: 3rem; }
+  .apply-info {}
+  .apply-info-quote {
+    font-family: var(--font-disp); font-size: 1.5rem; font-style: italic;
+    color: var(--cream); line-height: 1.3; margin: 2rem 0;
+    border-left: 2px solid var(--saffron); padding-left: 1.4rem;
+  }
+  .apply-testimonials { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 2.5rem; }
+  .apply-testi { background: var(--void); padding: 1.4rem; border-left: 2px solid var(--jade); }
+  .at-text { font-size: .63rem; color: var(--text-dim); line-height: 2.1; letter-spacing: .07em; margin-bottom: .6rem; }
+  .at-name { font-family: var(--font-disp); font-size: .85rem; color: var(--cream); }
+  .at-role { font-size: .52rem; letter-spacing: .15em; text-transform: uppercase; color: var(--text-dim); }
+  .apply-form { background: var(--void); padding: 2.5rem; box-shadow: var(--shadow-sm); }
+  .form-title { font-family: var(--font-disp); font-size: 1.6rem; color: var(--cream); margin-bottom: .4rem; }
+  .form-sub { font-size: .62rem; color: var(--text-dim); letter-spacing: .08em; margin-bottom: 2rem; line-height: 1.9; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+  .form-label { font-size: .54rem; letter-spacing: .18em; text-transform: uppercase; color: var(--text-dim); }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: .75rem .9rem;
+    border: 1px solid var(--border); background: var(--void);
+    font-size: .68rem; letter-spacing: .06em; color: var(--cream);
+    outline: none; transition: border-color .25s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--saffron); }
+  .form-textarea { resize: vertical; min-height: 90px; }
+  .form-plan-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.5rem; }
+  .plan-btn { padding: .7rem; border: 1px solid var(--border); background: transparent; font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); transition: all .25s; }
+  .plan-btn.active { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+  .form-submit { width: 100%; background: var(--saffron); color: #fff; border: none; padding: 1rem; font-size: .65rem; letter-spacing: .22em; text-transform: uppercase; transition: background .3s; display: flex; align-items: center; justify-content: center; gap: .6rem; }
+  .form-submit:hover { background: #b86000; }
+  .form-note { font-size: .54rem; color: var(--text-dim); letter-spacing: .1em; text-align: center; margin-top: .8rem; line-height: 1.8; }
+  .form-note a { color: var(--saffron); }
+  @media (max-width: 900px) { .apply-grid { grid-template-columns: 1fr; gap: 3rem; } }
+  @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
+
+  /* ════════════════════════════════════════════════════
+     VENDOR LOGOS / SOCIAL PROOF
+  ════════════════════════════════════════════════════ */
+  .proof-section {
+    background: var(--void); padding: 3.5rem 7vw;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .proof-label { font-size: .52rem; letter-spacing: .4em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 2.5rem; }
+  .proof-logos { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 3rem; }
+  .proof-logo { font-family: var(--font-disp); font-size: 1.2rem; color: var(--text-dim); opacity: .5; letter-spacing: .12em; transition: opacity .3s; }
+  .proof-logo:hover { opacity: .9; }
+
+  /* ════════════════════════════════════════════════════
+     FAQ
+  ════════════════════════════════════════════════════ */
+  .faq-section { background: var(--deep); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; margin-top: 3rem; }
+  .faq-list { display: flex; flex-direction: column; gap: 0; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-q {
+    width: 100%; padding: 1.3rem 0;
+    display: flex; align-items: center; justify-content: space-between;
+    background: none; border: none; text-align: left;
+    font-family: var(--font-disp); font-size: 1.05rem; color: var(--cream);
+    letter-spacing: .02em;
+  }
+  .faq-q::after { content: '+'; font-size: 1.2rem; color: var(--saffron); transition: transform .3s; flex-shrink: 0; margin-left: 1rem; }
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+  .faq-a { font-size: .64rem; color: var(--text-dim); line-height: 2.2; letter-spacing: .07em; max-height: 0; overflow: hidden; transition: max-height .4s var(--ease-out), padding .3s; }
+  .faq-item.open .faq-a { max-height: 300px; padding-bottom: 1.2rem; }
+  @media (max-width: 800px) { .faq-grid { grid-template-columns: 1fr; gap: 0; } }
+
+  /* ════════════════════════════════════════════════════
+     CTA BANNER
+  ════════════════════════════════════════════════════ */
+  .cta-banner {
+    background: var(--saffron); padding: 5rem 7vw;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 3rem;
+  }
+  .cta-banner-h { font-family: var(--font-disp); font-size: clamp(2rem, 4vw, 3.5rem); color: #fff; line-height: 1; }
+  .cta-banner-h em { font-style: italic; color: rgba(255,255,255,.65); }
+  .cta-banner-sub { font-size: .65rem; color: rgba(255,255,255,.65); letter-spacing: .1em; margin-top: .6rem; }
+  .btn-white { background: #fff; color: var(--saffron); border: none; padding: 1rem 2.5rem; font-size: .63rem; letter-spacing: .22em; text-transform: uppercase; transition: background .3s, transform .2s; white-space: nowrap; }
+  .btn-white:hover { background: var(--parchment); transform: translateY(-1px); }
+  @media (max-width: 700px) { .cta-banner { grid-template-columns: 1fr; } }
+
+  /* ════════════════════════════════════════════════════
+     FOOTER
+  ════════════════════════════════════════════════════ */
+  footer { background: var(--cream); padding: 60px 7vw 36px; }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 4rem; }
+  .footer-logo { font-family: var(--font-disp); font-size: 1.8rem; font-weight: 300; letter-spacing: .15em; color: var(--gold-light); margin-bottom: .8rem; }
+  .footer-tagline { font-size: .63rem; color: rgba(245,232,208,.45); line-height: 2; letter-spacing: .1em; max-width: 240px; margin-bottom: 1.5rem; }
+  .footer-social { display: flex; gap: .7rem; }
+  .soc-link { width: 34px; height: 34px; border: 1px solid rgba(184,134,11,.3); display: flex; align-items: center; justify-content: center; color: rgba(245,232,208,.4); font-size: .7rem; transition: all .3s; }
+  .soc-link:hover { border-color: var(--saffron); color: var(--saffron); }
+  .footer-col-title { font-size: .56rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 1.2rem; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+  .footer-links a { color: rgba(245,232,208,.4); font-size: .63rem; letter-spacing: .08em; transition: color .3s; }
+  .footer-links a:hover { color: var(--saffron); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(184,134,11,.15); padding-top: 1.8rem; flex-wrap: wrap; gap: 1rem; }
+  .footer-copy { font-size: .56rem; color: rgba(245,232,208,.3); letter-spacing: .1em; }
+  .footer-legal { display: flex; gap: 2rem; }
+  .footer-legal a { font-size: .56rem; color: rgba(245,232,208,.3); transition: color .3s; }
+  .footer-legal a:hover { color: var(--saffron); }
+  @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 2.5rem; } }
+  @media (max-width: 500px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } .footer-bottom { flex-direction: column; } }
+
+  /* ════════════════════════════════════════════════════
+     MODAL
+  ════════════════════════════════════════════════════ */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(28,20,8,.7);
+    backdrop-filter: blur(8px); z-index: 5000;
+    display: none; align-items: center; justify-content: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--void); max-width: 520px; width: 100%;
+    padding: 3rem; position: relative; max-height: 90vh; overflow-y: auto;
+    border-top: 3px solid var(--saffron);
+  }
+  .modal-close { position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: 1px solid var(--border); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: .85rem; color: var(--text-dim); transition: all .25s; }
+  .modal-close:hover { background: var(--saffron); color: #fff; border-color: var(--saffron); }
+  .modal-plan-name { font-size: .5rem; letter-spacing: .35em; text-transform: uppercase; color: var(--saffron); margin-bottom: .6rem; }
+  .modal-title { font-family: var(--font-disp); font-size: 2rem; color: var(--cream); margin-bottom: 2rem; }
+  .modal-paystack { width: 100%; border: none; }
+
+  /* ════════════════════════════════════════════════════
+     SCROLL ANIM
+  ════════════════════════════════════════════════════ */
+  .anim { opacity: 0; transform: translateY(24px); }
+  .anim.visible { animation: fu .8s var(--ease-out) forwards; }
+  @keyframes fu { to { opacity: 1; transform: translateY(0); } }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--jade); color: #fff; padding: .85rem 2rem; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; opacity: 0; transition: opacity .3s, transform .3s; z-index: 6000; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="toast" id="toast"></div>
+
+<!-- MODAL — Payment -->
+<div class="modal-overlay" id="pay-modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div class="modal-plan-name" id="modal-plan-label">Premium Plan</div>
+    <div class="modal-title" id="modal-title">Activate Your Storefront</div>
+    <div class="form-group">
+      <label class="form-label">Your Email Address</label>
+      <input class="form-input" type="email" id="pay-email" placeholder="you@restaurant.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Business Name</label>
+      <input class="form-input" type="text" id="pay-biz" placeholder="e.g. Nana's Kitchen"/>
+    </div>
+    <div id="pay-summary" style="background:var(--parchment);padding:1.2rem;margin-bottom:1.5rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:.62rem;letter-spacing:.12em;color:var(--text-dim);" id="pay-plan-label">Premium — Monthly</span>
+        <span style="font-family:var(--font-disp);font-size:1.4rem;color:var(--saffron);" id="pay-amount">GH₵ 199</span>
+      </div>
+    </div>
+    <button class="form-submit" id="pay-btn">Pay with Paystack →</button>
+    <div class="form-note">Secured by Paystack · SSL encrypted · Cancel anytime</div>
+  </div>
+</div>
+
+<div class="wrapper" style="position:relative;z-index:2;">
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a href="index.html" class="nav-logo">F<span>oo</span>dora</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Marketplace</a></li>
+    <li><a href="produce.html">Produce</a></li>
+    <li><a href="chef.html">Chefs</a></li>
+    <li><a href="recipe.html">Recipes</a></li>
+    <li><a href="blog.html">Journal</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="creator.html" class="nav-cta">Join as Creator</a>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="produce.html">Produce</a>
+  <a href="chef.html">Chefs</a>
+  <a href="recipe.html">Recipes</a>
+  <a href="blog.html">Journal</a>
+  <a href="creator.html" style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;background:var(--saffron);color:#fff;padding:.9rem 2rem;">Join as Creator</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">For Restaurants & Vendors</div>
+    <h1 class="hero-h1">Your food,<br>your <em>storefront.</em><br>Your Ghana.</h1>
+    <p class="hero-sub">From street food stalls to five-star dining — open your digital doors, receive orders, and grow your reach across every city, town, and neighbourhood in Ghana.</p>
+    <div class="hero-cta-row">
+      <button class="btn-primary" onclick="scrollToApply()">Apply as Vendor →</button>
+      <button class="btn-ghost-light" onclick="scrollToPricing()">See Pricing</button>
+    </div>
+    <div class="hero-stat-row">
+      <div><div class="hero-stat-num" data-count="2400">0</div><div class="hero-stat-label">Active Vendors</div></div>
+      <div><div class="hero-stat-num" data-count="18">0</div><div class="hero-stat-label">Cities Covered</div></div>
+      <div><div class="hero-stat-num" data-count="94">0</div><div class="hero-stat-label">% Satisfaction</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img class="hero-right-img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1200&q=85" alt="Restaurant kitchen" loading="eager"/>
+    <div class="hero-right-overlay"></div>
+    <div class="hero-float">
+      <div class="hf-label">Vendor Testimonial</div>
+      <div class="hf-quote">"FOODORA gave my small chop bar a presence I never thought possible. Orders came in the first week."</div>
+      <div class="hf-attrib">Maame Akua — Osu, Accra</div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <div class="ticker-item"><span class="td">◈</span>Open Digital Doors<span class="td">◈</span>Receive Orders<span class="td">◈</span>Grow Your Reach<span class="td">◈</span>Verified Badge<span class="td">◈</span>Real-Time Dashboard<span class="td">◈</span>Analytics<span class="td">◈</span>Maps Integration<span class="td">◈</span>Customer Reviews<span class="td">◈</span>Featured Promotions<span class="td">◈</span></div>
+    <div class="ticker-item"><span class="td">◈</span>Open Digital Doors<span class="td">◈</span>Receive Orders<span class="td">◈</span>Grow Your Reach<span class="td">◈</span>Verified Badge<span class="td">◈</span>Real-Time Dashboard<span class="td">◈</span>Analytics<span class="td">◈</span>Maps Integration<span class="td">◈</span>Customer Reviews<span class="td">◈</span>Featured Promotions<span class="td">◈</span></div>
+  </div>
+</div>
+
+<!-- WHY FOODORA -->
+<section class="section-wrap why-section">
+  <div class="section-label anim">Why FOODORA</div>
+  <h2 class="section-h2 anim" style="animation-delay:.06s">Built for the <em>way Ghana eats</em></h2>
+  <p class="section-sub anim" style="animation-delay:.1s">We didn't build a Western template and translate it. We started with our markets, our vendors, our rhythms — and built something that honours how food actually moves through this country.</p>
+  <div class="why-grid">
+    <div class="why-card anim" style="animation-delay:.04s">
+      <div class="why-icon">🛖</div>
+      <div class="why-title">No Digital Experience Needed</div>
+      <div class="why-desc">We onboard you in person if needed. FOODORA exists for every vendor — from the chop bar without a Wi-Fi connection to the fine dining restaurant with a full team. We meet you where you are.</div>
+    </div>
+    <div class="why-card anim" style="animation-delay:.08s">
+      <div class="why-icon">📍</div>
+      <div class="why-title">Google Maps for Offline Vendors</div>
+      <div class="why-desc">No website? No problem. We create and manage your Google Maps listing — so customers who don't know you yet can find you, see your hours, and navigate directly to your stall or restaurant.</div>
+    </div>
+    <div class="why-card anim" style="animation-delay:.12s">
+      <div class="why-icon">⭐</div>
+      <div class="why-title">Verified Vendor Badge</div>
+      <div class="why-desc">Authenticity builds trust. Our verification process gives customers confidence that they are ordering from a real, quality-checked business — and gives you the badge to prove it.</div>
+    </div>
+    <div class="why-card anim" style="animation-delay:.04s">
+      <div class="why-icon">📊</div>
+      <div class="why-title">Real-Time Order Management</div>
+      <div class="why-desc">See incoming orders the moment they arrive. Accept, prepare, and dispatch — all from a single dashboard designed for the pace of a working kitchen. Available on mobile and desktop.</div>
+    </div>
+    <div class="why-card anim" style="animation-delay:.08s">
+      <div class="why-icon">📣</div>
+      <div class="why-title">Featured Promotions</div>
+      <div class="why-desc">Boost visibility at the moments that matter — seasonal dishes, new menu items, special events. Our featured placement puts your storefront in front of the right customers at the right time.</div>
+    </div>
+    <div class="why-card anim" style="animation-delay:.12s">
+      <div class="why-icon">💳</div>
+      <div class="why-title">Seamless Payments</div>
+      <div class="why-desc">Mobile money, cards, and bank transfers — all integrated. Funds settle directly to your account. Transparent fees, no surprises, and full payment history in your dashboard.</div>
+    </div>
+  </div>
+</section>
+
+<!-- STOREFRONT SHOWCASE -->
+<section class="section-wrap showcase-section">
+  <div class="showcase-grid">
+    <div class="showcase-visual anim">
+      <img class="sv-main" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=85" alt="Restaurant storefront" loading="lazy"/>
+      <div class="sv-float">
+        <div class="svf-label">Live Storefront</div>
+        <div class="svf-name">Auntie Efua's Kitchen</div>
+        <div class="svf-stars">★★★★★</div>
+        <div class="svf-meta">4.9 · 312 reviews · Kumasi</div>
+      </div>
+    </div>
+    <div class="showcase-content">
+      <div class="section-label anim">Your Digital Home</div>
+      <h2 class="section-h2 anim" style="animation-delay:.06s">A storefront as <em>beautiful</em><br>as your food</h2>
+      <p class="section-sub anim" style="animation-delay:.1s">Your FOODORA storefront is your face to thousands of hungry customers across Ghana. Menu photos that do justice to your cooking. A story that tells people who you are. A booking and ordering system that works while you work.</p>
+      <ul class="sc-feature-list anim" style="animation-delay:.14s">
+        <li class="sc-feature-item"><div class="sc-check">✓</div><span class="sc-feature-text"><strong>Full menu listing</strong> with photos, descriptions, dietary flags, and pricing — updated anytime from your phone.</span></li>
+        <li class="sc-feature-item"><div class="sc-check">✓</div><span class="sc-feature-text"><strong>Customer ratings & reviews</strong> displayed on your storefront and fed to your analytics dashboard.</span></li>
+        <li class="sc-feature-item"><div class="sc-check">✓</div><span class="sc-feature-text"><strong>Operating hours, location, and contact</strong> — always accurate, always visible to customers searching nearby.</span></li>
+        <li class="sc-feature-item"><div class="sc-check">✓</div><span class="sc-feature-text"><strong>Order history and customer insights</strong> — understand your best sellers, your peak hours, and your returning customers.</span></li>
+        <li class="sc-feature-item"><div class="sc-check">✓</div><span class="sc-feature-text"><strong>Event & catering enquiries</strong> — receive and manage booking requests directly through your storefront page.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<div class="proof-section anim">
+  <div class="proof-label">Trusted by food businesses across Ghana</div>
+  <div class="proof-logos">
+    <div class="proof-logo">Nana's Kitchen</div>
+    <div class="proof-logo">Volta Smokehouse</div>
+    <div class="proof-logo">Kejetia Grill</div>
+    <div class="proof-logo">Ahodwo Garden</div>
+    <div class="proof-logo">Ataa Osu</div>
+    <div class="proof-logo">Makola Spice Co.</div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section class="section-wrap pricing-section" id="pricing-section">
+  <div class="section-label anim">Plans & Pricing</div>
+  <h2 class="section-h2 anim" style="animation-delay:.06s">Start <em>free.</em> Scale when you're ready.</h2>
+  <p class="section-sub anim" style="animation-delay:.1s" style="color:rgba(245,232,208,.5);">Every vendor begins with our free tier — no card required, no time limit. Upgrade when you want the full power of the platform behind your business.</p>
+  <div class="tier-grid">
+    <!-- FREE TIER -->
+    <div class="tier-card anim" style="animation-delay:.06s">
+      <div class="tier-name">Freemium</div>
+      <div class="tier-tagline">Everything you need to start</div>
+      <div class="tier-free">Free</div>
+      <div style="font-size:.56rem;color:rgba(245,232,208,.35);letter-spacing:.1em;margin-bottom:1rem;">Forever · No card required</div>
+      <div class="tier-divider"></div>
+      <ul class="tier-features">
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Vendor storefront profile page</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Up to 12 menu items with photos</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Basic order management (up to 50/mo)</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Customer ratings & reviews visible</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Google Maps listing setup (one-time)</li>
+        <li class="tf-item"><div class="tf-dot off">—</div>Featured promotions & placement</li>
+        <li class="tf-item"><div class="tf-dot off">—</div>Verified vendor badge</li>
+        <li class="tf-item"><div class="tf-dot off">—</div>Advanced customer analytics</li>
+        <li class="tf-item"><div class="tf-dot off">—</div>Event & catering booking flow</li>
+        <li class="tf-item"><div class="tf-dot off">—</div>Priority customer support</li>
+      </ul>
+      <button class="tier-btn tier-btn-free" onclick="scrollToApply('free')">Apply Free →</button>
+    </div>
+    <!-- PREMIUM TIER -->
+    <div class="tier-card featured anim" style="animation-delay:.1s">
+      <div class="tier-badge">Most Popular</div>
+      <div class="tier-name">Premium</div>
+      <div class="tier-tagline">The full FOODORA experience</div>
+      <div class="tier-price">
+        <span class="tier-currency">GH₵</span>
+        <span class="tier-amount" id="premium-amount">199</span>
+        <span class="tier-period" id="premium-period">/ month</span>
+      </div>
+      <div style="display:flex;gap:.5rem;margin-bottom:.8rem;">
+        <button class="plan-btn active" id="monthly-btn" onclick="setBilling('monthly')">Monthly</button>
+        <button class="plan-btn" id="annual-btn" onclick="setBilling('annual')">Annual <span style="color:var(--jade-light);font-size:.5rem;">Save 20%</span></button>
+      </div>
+      <div class="tier-divider"></div>
+      <ul class="tier-features">
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Everything in Freemium, plus:</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Unlimited menu items with HD photos</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Unlimited orders — no monthly cap</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Verified vendor badge displayed</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Featured placement in search & homepage</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Full customer analytics dashboard</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Event & catering booking management</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Priority email & phone support</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Custom promotional campaigns</li>
+        <li class="tf-item included"><div class="tf-dot on">✓</div>Dedicated onboarding specialist</li>
+      </ul>
+      <button class="tier-btn tier-btn-premium" onclick="openPayModal('premium')">Get Started →</button>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATION FORM -->
+<section class="section-wrap apply-section" id="apply-section">
+  <div class="apply-grid">
+    <div class="apply-info">
+      <div class="section-label anim">Open Your Doors</div>
+      <h2 class="section-h2 anim" style="animation-delay:.06s">Every great<br>restaurant starts<br>with a <em>first step.</em></h2>
+      <div class="apply-info-quote anim" style="animation-delay:.1s">"We didn't wait for the perfect moment. We applied, we launched, and FOODORA handled the rest. Three months in, we had our busiest season ever."</div>
+      <div class="apply-testimonials anim" style="animation-delay:.14s">
+        <div class="apply-testi">
+          <div class="at-text">From a small table in Osu to orders coming in from across Accra — the storefront gave us visibility we could never have afforded through traditional advertising.</div>
+          <div class="at-name">Kwame Boateng</div>
+          <div class="at-role">Owner, Keteke Grills — Accra</div>
+        </div>
+        <div class="apply-testi">
+          <div class="at-text">I was worried about technology. I'm not a digital person. But FOODORA's team set everything up for me. Now my daughter helps me manage orders from her phone.</div>
+          <div class="at-name">Auntie Abena Asare</div>
+          <div class="at-role">Chop Bar Operator — Kumasi Central</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPLICATION FORM -->
+    <div class="apply-form anim" style="animation-delay:.08s">
+      <div class="form-title">Apply as Vendor</div>
+      <div class="form-sub">Tell us about your food business. Our team reviews every application and typically responds within 2 business days.</div>
+
+      <!-- Plan toggle -->
+      <div class="form-label" style="margin-bottom:.5rem;">Choose Your Plan</div>
+      <div class="form-plan-toggle" id="plan-toggle">
+        <button class="plan-btn active" data-plan="free" onclick="selectPlan(this,'free')">Freemium — Free</button>
+        <button class="plan-btn" data-plan="premium" onclick="selectPlan(this,'premium')">Premium — GH₵199/mo</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-input" type="text" id="f-first" placeholder="Kwame"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-input" type="text" id="f-last" placeholder="Asante"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="f-email" placeholder="you@yourbusiness.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-input" type="tel" id="f-phone" placeholder="+233 24 000 0000"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input class="form-input" type="text" id="f-biz" placeholder="Your restaurant or stall name"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Business Type</label>
+          <select class="form-select" id="f-type">
+            <option value="">Select type</option>
+            <option>Chop Bar</option>
+            <option>Restaurant</option>
+            <option>Street Food</option>
+            <option>Catering</option>
+            <option>Bakery / Pastry</option>
+            <option>Grocery / Provisions</option>
+            <option>Food Truck</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City / Region</label>
+          <select class="form-select" id="f-city">
+            <option value="">Select city</option>
+            <option>Accra</option>
+            <option>Kumasi</option>
+            <option>Tamale</option>
+            <option>Cape Coast</option>
+            <option>Takoradi</option>
+            <option>Sunyani</option>
+            <option>Ho</option>
+            <option>Bolgatanga</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell Us About Your Food (optional)</label>
+        <textarea class="form-textarea" id="f-about" placeholder="What do you cook? What makes it special? We'd love to know."></textarea>
+      </div>
+      <button class="form-submit" id="apply-submit">
+        <span id="apply-btn-text">Submit Application →</span>
+      </button>
+      <div class="form-note">By applying you agree to our <a href="#">Vendor Terms</a>. Premium plan applications proceed to secure payment via Paystack.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section-wrap faq-section">
+  <div class="section-label anim">Questions</div>
+  <h2 class="section-h2 anim" style="animation-delay:.06s">Before you apply, <em>we've answered</em> the most common questions.</h2>
+  <div class="faq-grid anim" style="animation-delay:.1s">
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">How long does approval take?</button>
+        <div class="faq-a">We review all applications within 2 business days. Our team may contact you for additional information about your business. Once approved, your storefront is live within 24 hours of completing setup.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Do I need a smartphone or computer?</button>
+        <div class="faq-a">A basic smartphone is sufficient to manage your storefront. Our dashboard is fully mobile-optimised. If you have no digital device, speak to us — we can arrange assisted onboarding for offline vendors in select cities.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What is the commission structure?</button>
+        <div class="faq-a">Freemium vendors pay zero monthly fee but contribute a small platform commission per transaction (7%). Premium vendors pay a monthly subscription and a reduced commission (3%). All fees are disclosed transparently before you list.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">How do I receive payments?</button>
+        <div class="faq-a">Payments are processed via Paystack and settled directly to your Mobile Money wallet or bank account, typically within 24 hours of a completed order. You have full visibility of all transactions in your dashboard.</div>
+      </div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">Can I cancel my Premium plan anytime?</button>
+        <div class="faq-a">Yes. Cancel anytime from your account settings. Your storefront continues on the Freemium plan at no charge — you never lose your listing, your reviews, or your history with FOODORA.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">I have no website. Can I still join?</button>
+        <div class="faq-a">This is exactly who we built FOODORA for. You don't need a website, a logo, or any existing digital presence. We create your storefront from scratch — all we need is your menu, some photos (we can help with these too), and your story.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What kind of support do you offer?</button>
+        <div class="faq-a">Freemium vendors have access to our email help centre and community forum. Premium vendors receive priority email and phone support, plus a dedicated onboarding specialist who assists with your first 30 days on the platform.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">What if my food business is seasonal?</button>
+        <div class="faq-a">You can pause your Premium plan during off-seasons and reactivate when you're ready. Your storefront, reviews, and all data remain intact. No penalties, no data loss.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<div class="cta-banner">
+  <div>
+    <div class="cta-banner-h">Ready to open your <em>digital doors?</em></div>
+    <div class="cta-banner-sub">Join 2,400 vendors already growing on FOODORA.</div>
+  </div>
+  <button class="btn-white" onclick="scrollToApply()">Apply as Vendor →</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div><div class="footer-logo">FOODORA</div><div class="footer-tagline">A multi-vendor food marketplace connecting consumers with the full ecosystem of food — from farm to fork.</div><div class="footer-social"><a class="soc-link" href="#">f</a><a class="soc-link" href="#">ig</a><a class="soc-link" href="#">x</a><a class="soc-link" href="#">in</a></div></div>
+    <div><div class="footer-col-title">Platform</div><ul class="footer-links"><li><a href="produce.html">Produce</a></li><li><a href="chefs.html">Chefs</a></li><li><a href="recipes.html">Recipes</a></li><li><a href="blog.html">Journal</a></li></ul></div>
+    <div><div class="footer-col-title">Vendors</div><ul class="footer-links"><li><a href="#">How It Works</a></li><li><a href="#pricing-section">Pricing</a></li><li><a href="#">Vendor Dashboard</a></li><li><a href="#">Success Stories</a></li></ul></div>
+    <div><div class="footer-col-title">Company</div><ul class="footer-links"><li><a href="#">About FOODORA</a></li><li><a href="#">Contact</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><div class="footer-copy">© 2026 FOODORA. All rights reserved.</div><div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Vendor Terms</a></div></div>
+</footer>
+
+</div>
+
+<script>
+/* ─── CURSOR ─────────────────────────────────────────── */
+const cur = document.getElementById('cursor'), ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cur.style.transform = `translate(${mx - 4}px,${my - 4}px)`;
+});
+(function ar() {
+  rx += (mx - rx - 18) * .13; ry += (my - ry - 18) * .13;
+  ring.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(ar);
+})();
+
+/* ─── NAV ─────────────────────────────────────────────── */
+window.addEventListener('scroll', () => document.getElementById('main-nav').classList.toggle('scrolled', scrollY > 40));
+const hb = document.getElementById('hamburger'), mm = document.getElementById('mobile-menu');
+hb.addEventListener('click', () => { hb.classList.toggle('open'); mm.classList.toggle('open'); });
+mm.querySelectorAll('a,button').forEach(el => el.addEventListener('click', () => { hb.classList.remove('open'); mm.classList.remove('open'); }));
+
+/* ─── STAT COUNTERS ───────────────────────────────────── */
+function animCount(el, target, suffix = '') {
+  let start = 0, dur = 1800, step = 16;
+  const inc = target / (dur / step);
+  const t = setInterval(() => {
+    start = Math.min(start + inc, target);
+    el.textContent = Math.floor(start).toLocaleString() + suffix;
+    if (start >= target) clearInterval(t);
+  }, step);
+}
+const countObs = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      const t = +e.target.dataset.count;
+      const suffix = e.target.dataset.count == '94' ? '%' : e.target.dataset.count == '2400' ? '+' : '';
+      animCount(e.target, t, suffix);
+      countObs.unobserve(e.target);
+    }
+  });
+}, { threshold: .5 });
+document.querySelectorAll('[data-count]').forEach(el => countObs.observe(el));
+
+/* ─── SCROLL ANIM ─────────────────────────────────────── */
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: .07 });
+document.querySelectorAll('.anim').forEach(el => obs.observe(el));
+
+/* ─── FAQ ─────────────────────────────────────────────── */
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.closest('.faq-item');
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+/* ─── BILLING TOGGLE ──────────────────────────────────── */
+let billingMode = 'monthly';
+function setBilling(mode) {
+  billingMode = mode;
+  const amtEl = document.getElementById('premium-amount');
+  const perEl = document.getElementById('premium-period');
+  document.getElementById('monthly-btn').classList.toggle('active', mode === 'monthly');
+  document.getElementById('annual-btn').classList.toggle('active', mode === 'annual');
+  if (mode === 'annual') { amtEl.textContent = '1,910'; perEl.textContent = '/ year'; }
+  else { amtEl.textContent = '199'; perEl.textContent = '/ month'; }
+}
+
+/* ─── PLAN SELECTION (form) ───────────────────────────── */
+let selectedPlan = 'free';
+function selectPlan(btn, plan) {
+  selectedPlan = plan;
+  document.querySelectorAll('#plan-toggle .plan-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const submitText = document.getElementById('apply-btn-text');
+  submitText.textContent = plan === 'premium' ? 'Continue to Payment →' : 'Submit Application →';
+}
+
+/* ─── NAVIGATION HELPERS ──────────────────────────────── */
+function scrollToApply(plan = null) {
+  document.getElementById('apply-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (plan) { setTimeout(() => { const btn = document.querySelector(`[data-plan="${plan}"]`); if (btn) selectPlan(btn, plan); }, 600); }
+}
+function scrollToPricing() {
+  document.getElementById('pricing-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ─── PAYMENT MODAL ───────────────────────────────────── */
+function openPayModal(plan) {
+  const label = plan === 'premium' ? 'Premium Plan' : 'Freemium Plan';
+  const amount = billingMode === 'annual' ? 'GH₵ 1,910 / year' : 'GH₵ 199 / month';
+  document.getElementById('modal-plan-label').textContent = label;
+  document.getElementById('modal-title').textContent = 'Activate Your Storefront';
+  document.getElementById('pay-plan-label').textContent = `Premium — ${billingMode === 'annual' ? 'Annual' : 'Monthly'}`;
+  document.getElementById('pay-amount').textContent = billingMode === 'annual' ? 'GH₵ 1,910' : 'GH₵ 199';
+  document.getElementById('pay-modal').classList.add('open');
+}
+document.getElementById('modal-close').addEventListener('click', () => document.getElementById('pay-modal').classList.remove('open'));
+document.getElementById('pay-modal').addEventListener('click', e => { if (e.target === document.getElementById('pay-modal')) document.getElementById('pay-modal').classList.remove('open'); });
+
+/* ─── PAYSTACK PAYMENT ─────────────────────────────────── */
+document.getElementById('pay-btn').addEventListener('click', () => {
+  const email = document.getElementById('pay-email').value.trim();
+  const biz = document.getElementById('pay-biz').value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email'); return; }
+  if (!biz) { showToast('Please enter your business name'); return; }
+  const amountKobo = billingMode === 'annual' ? 191000 * 100 : 19900 * 100;
+  const handler = PaystackPop.setup({
+    key: 'pk_live_3001635563023ef59bd812e9102d00e4b4367b86',
+    email: email,
+    amount: amountKobo,
+    currency: 'GHS',
+    ref: 'FDVND_' + Date.now(),
+    metadata: { custom_fields: [{ display_name: 'Business', variable_name: 'biz', value: biz }, { display_name: 'Plan', variable_name: 'plan', value: billingMode === 'annual' ? 'Premium Annual' : 'Premium Monthly' }] },
+    callback: function (response) {
+      document.getElementById('pay-modal').classList.remove('open');
+      showToast('Payment successful! Welcome to FOODORA Premium 🎉');
+      setTimeout(() => window.location.href = '#apply-section', 2000);
+    },
+    onClose: function () { showToast('Payment window closed'); }
+  });
+  handler.openIframe();
+});
+
+/* ─── FORM SUBMIT ─────────────────────────────────────── */
+document.getElementById('apply-submit').addEventListener('click', () => {
+  const email = document.getElementById('f-email').value.trim();
+  const first = document.getElementById('f-first').value.trim();
+  const biz = document.getElementById('f-biz').value.trim();
+  const type = document.getElementById('f-type').value;
+  const city = document.getElementById('f-city').value;
+  if (!first) { showToast('Please enter your first name'); return; }
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Please enter a valid email'); return; }
+  if (!biz) { showToast('Please enter your business name'); return; }
+  if (!type) { showToast('Please select your business type'); return; }
+  if (!city) { showToast('Please select your city'); return; }
+  if (selectedPlan === 'premium') {
+    document.getElementById('pay-email').value = email;
+    document.getElementById('pay-biz').value = biz;
+    openPayModal('premium');
+  } else {
+    showToast('Application submitted! We\'ll be in touch within 2 business days ✓');
+    document.getElementById('apply-submit').textContent = 'Application Submitted ✓';
+  }
+});
+
+/* ─── TOAST ───────────────────────────────────────────── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

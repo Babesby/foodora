@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — FOODORA Command Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+  /* ════════════════════════════════════════════
+     ROOT — Dark command centre, gold authority
+  ════════════════════════════════════════════ */
+  :root {
+    --void:      #080604;
+    --bg:        #0e0c08;
+    --surface:   #141209;
+    --surface2:  #1c1810;
+    --surface3:  #252018;
+    --border:    rgba(184,134,11,.12);
+    --border-hi: rgba(184,134,11,.28);
+    --gold:      #b8860b;
+    --gold-l:    #e4c46a;
+    --gold-dim:  rgba(184,134,11,.08);
+    --saffron:   #e07b00;
+    --jade:      #1a7a4e;
+    --jade-l:    #22a065;
+    --jade-dim:  rgba(26,122,78,.1);
+    --spice:     #9b3a22;
+    --spice-l:   #c44a2c;
+    --warn:      #c87010;
+    --text:      #f0e8d8;
+    --text-dim:  rgba(240,232,216,.45);
+    --text-muted:rgba(240,232,216,.22);
+    --font-d:    'Cormorant Garamond',serif;
+    --font-b:    'Josefin Sans',sans-serif;
+    --ease:      cubic-bezier(.22,1,.36,1);
+    --sidebar:   240px;
+    --topbar:    56px;
+  }
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+  html{font-size:16px;overflow-x:hidden;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-weight:300;letter-spacing:.04em;min-height:100vh;}
+  img{max-width:100%;display:block;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:var(--font-b);cursor:pointer;}
+  input,select,textarea{font-family:var(--font-b);}
+
+  /* grain texture */
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");}
+
+  .shell{display:flex;min-height:100vh;position:relative;z-index:1;}
+
+  /* ════════════════════════════════════════════
+     LOGIN GATE
+  ════════════════════════════════════════════ */
+  #login-gate{
+    position:fixed;inset:0;
+    background:var(--void);
+    display:flex;align-items:center;justify-content:center;
+    z-index:9999;
+    flex-direction:column;gap:0;
+  }
+  .login-box{
+    background:var(--surface);
+    border:1px solid var(--border-hi);
+    border-top:2px solid var(--gold);
+    padding:3rem;
+    width:100%;max-width:400px;
+    position:relative;
+  }
+  .login-logo{font-family:var(--font-d);font-size:1.8rem;letter-spacing:.18em;color:var(--gold-l);margin-bottom:.3rem;}
+  .login-logo span{font-style:italic;color:var(--jade-l);}
+  .login-label{font-size:.45rem;letter-spacing:.5em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2.5rem;}
+  .login-field{margin-bottom:1.2rem;}
+  .lf-label{font-size:.5rem;letter-spacing:.25em;text-transform:uppercase;color:var(--text-dim);display:block;margin-bottom:.4rem;}
+  .lf-input{
+    width:100%;padding:.8rem 1rem;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    color:var(--text);font-size:.7rem;letter-spacing:.06em;
+    outline:none;transition:border-color .25s;
+  }
+  .lf-input:focus{border-color:var(--gold);}
+  .login-btn{
+    width:100%;background:var(--gold);color:var(--void);
+    border:none;padding:.9rem;
+    font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;
+    transition:background .3s;margin-top:.5rem;
+  }
+  .login-btn:hover{background:var(--gold-l);}
+  .login-err{font-size:.56rem;color:var(--spice-l);letter-spacing:.1em;margin-top:.8rem;display:none;}
+  .login-note{font-size:.5rem;color:var(--text-muted);letter-spacing:.12em;margin-top:1rem;text-align:center;}
+  .login-2fa{display:none;margin-top:1.2rem;}
+  .lock-icon{font-size:2rem;text-align:center;margin-bottom:1.5rem;opacity:.5;}
+
+  /* ════════════════════════════════════════════
+     SIDEBAR
+  ════════════════════════════════════════════ */
+  .sidebar{
+    width:var(--sidebar);flex-shrink:0;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    position:fixed;top:0;left:0;bottom:0;
+    z-index:200;transition:transform .35s var(--ease);
+    overflow:hidden;
+  }
+  .sb-head{
+    padding:1.3rem 1.2rem;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:.7rem;
+  }
+  .sb-logo{font-family:var(--font-d);font-size:1.4rem;letter-spacing:.15em;color:var(--gold-l);}
+  .sb-logo span{font-style:italic;color:var(--jade-l);}
+  .sb-admin-badge{
+    margin-left:auto;
+    font-size:.4rem;letter-spacing:.22em;text-transform:uppercase;
+    background:var(--spice);color:#fff;padding:.2rem .5rem;white-space:nowrap;
+  }
+  .sb-admin-info{
+    padding:.8rem 1.2rem;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:.7rem;
+  }
+  .sb-avatar{
+    width:32px;height:32px;border-radius:50%;
+    background:var(--gold-dim);border:1px solid var(--border-hi);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.9rem;flex-shrink:0;
+  }
+  .sb-name{font-size:.65rem;color:var(--text);letter-spacing:.06em;}
+  .sb-role{font-size:.46rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);}
+  .sb-online{font-size:.43rem;letter-spacing:.15em;color:var(--jade-l);}
+
+  .sidebar-nav{flex:1;overflow-y:auto;padding:.8rem 0;}
+  .nav-section{font-size:.44rem;letter-spacing:.4em;text-transform:uppercase;color:var(--text-muted);padding:.6rem 1.2rem .25rem;}
+  .nav-item{
+    display:flex;align-items:center;gap:.65rem;
+    padding:.65rem 1.2rem;
+    color:var(--text-dim);font-size:.62rem;letter-spacing:.1em;
+    transition:background .2s,color .2s;
+    border-left:2px solid transparent;
+    position:relative;
+  }
+  .nav-item:hover{background:var(--gold-dim);color:var(--text);}
+  .nav-item.active{
+    background:rgba(184,134,11,.07);
+    color:var(--gold-l);
+    border-left-color:var(--gold);
+  }
+  .nav-icon{font-size:.9rem;width:18px;text-align:center;flex-shrink:0;}
+  .nav-badge{margin-left:auto;background:var(--spice);color:#fff;font-size:.42rem;padding:.12rem .45rem;border-radius:10px;}
+  .nav-badge.warn{background:var(--warn);}
+  .nav-badge.jade{background:var(--jade);}
+
+  .sb-foot{padding:.8rem 1.2rem;border-top:1px solid var(--border);}
+  .sb-session{font-size:.5rem;color:var(--text-muted);letter-spacing:.1em;margin-bottom:.7rem;}
+  .sb-session span{color:var(--jade-l);}
+  .sb-logout{
+    display:flex;align-items:center;gap:.5rem;
+    font-size:.58rem;color:var(--text-dim);
+    letter-spacing:.12em;background:none;border:none;
+    transition:color .2s;padding:0;width:100%;text-align:left;
+  }
+  .sb-logout:hover{color:var(--spice-l);}
+
+  /* ════════════════════════════════════════════
+     MAIN
+  ════════════════════════════════════════════ */
+  .main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+  /* TOPBAR */
+  .topbar{
+    height:var(--topbar);
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;
+    padding:0 1.8rem;gap:1rem;
+    position:sticky;top:0;z-index:100;
+  }
+  .tb-menu{display:none;background:none;border:none;color:var(--text-dim);font-size:1.1rem;}
+  .tb-title{font-family:var(--font-d);font-size:1.2rem;color:var(--text);letter-spacing:.05em;}
+  .tb-search{
+    flex:1;max-width:320px;
+    display:flex;align-items:center;gap:.6rem;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    padding:.4rem .8rem;
+    margin-left:.8rem;
+  }
+  .tb-search input{
+    background:none;border:none;
+    color:var(--text);font-family:var(--font-b);font-size:.6rem;
+    letter-spacing:.06em;outline:none;width:100%;
+  }
+  .tb-search input::placeholder{color:var(--text-muted);}
+  .tb-search-icon{font-size:.75rem;color:var(--text-muted);flex-shrink:0;}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:.8rem;}
+  .tb-icon-btn{
+    width:34px;height:34px;
+    background:none;border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:.85rem;color:var(--text-dim);
+    transition:all .2s;position:relative;
+  }
+  .tb-icon-btn:hover{border-color:var(--gold);color:var(--gold-l);}
+  .tb-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--spice-l);border-radius:50%;border:1.5px solid var(--surface);}
+  .tb-time{font-size:.52rem;letter-spacing:.14em;color:var(--text-muted);}
+
+  /* ════════════════════════════════════════════
+     CONTENT PAGES
+  ════════════════════════════════════════════ */
+  .content{flex:1;padding:1.8rem;display:none;}
+  .content.active{display:block;}
+
+  /* PAGE HEADER */
+  .ph{margin-bottom:1.8rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+  .ph-left{}
+  .ph-eye{font-size:.46rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem;}
+  .ph-title{font-family:var(--font-d);font-size:1.8rem;color:var(--text);font-weight:300;line-height:1;}
+  .ph-sub{font-size:.6rem;color:var(--text-dim);letter-spacing:.08em;margin-top:.3rem;}
+  .ph-actions{display:flex;gap:.6rem;flex-wrap:wrap;}
+  .btn-gold{background:var(--gold);color:var(--void);border:none;padding:.6rem 1.4rem;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;transition:background .3s;}
+  .btn-gold:hover{background:var(--gold-l);}
+  .btn-outline{background:none;border:1px solid var(--border-hi);color:var(--text-dim);padding:.6rem 1.4rem;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;transition:all .25s;}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold-l);}
+  .btn-danger{background:rgba(155,58,34,.2);color:var(--spice-l);border:1px solid rgba(155,58,34,.3);padding:.6rem 1.4rem;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;transition:all .25s;}
+  .btn-danger:hover{background:rgba(155,58,34,.35);}
+  .btn-jade{background:rgba(26,122,78,.2);color:var(--jade-l);border:1px solid rgba(26,122,78,.3);padding:.6rem 1.4rem;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;transition:all .25s;}
+  .btn-jade:hover{background:rgba(26,122,78,.35);}
+
+  /* STATS GRID */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-bottom:1.5rem;}
+  .stat-card{
+    background:var(--surface);padding:1.3rem 1.4rem;
+    display:flex;flex-direction:column;gap:.4rem;
+    position:relative;overflow:hidden;
+  }
+  .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;}
+  .sc-gold::after{background:var(--gold);}
+  .sc-jade::after{background:var(--jade);}
+  .sc-saffron::after{background:var(--saffron);}
+  .sc-spice::after{background:var(--spice);}
+  .sc-label{font-size:.46rem;letter-spacing:.28em;text-transform:uppercase;color:var(--text-muted);}
+  .sc-value{font-family:var(--font-d);font-size:2.1rem;color:var(--text);line-height:1;}
+  .sc-delta{font-size:.52rem;letter-spacing:.1em;}
+  .sc-delta.up{color:var(--jade-l);}
+  .sc-delta.down{color:var(--spice-l);}
+  .sc-delta.neutral{color:var(--text-dim);}
+
+  /* SECTION BLOCKS */
+  .block{background:var(--surface);border:1px solid var(--border);margin-bottom:1.2rem;}
+  .block-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.9rem 1.4rem;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;gap:.5rem;
+  }
+  .bh-title{font-family:var(--font-d);font-size:1rem;color:var(--text);}
+  .bh-action{font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);background:none;border:none;transition:color .2s;}
+  .bh-action:hover{color:var(--gold-l);}
+
+  /* TABLE */
+  .data-table{width:100%;border-collapse:collapse;}
+  .dt-head th{
+    padding:.6rem 1.1rem;text-align:left;
+    font-size:.44rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--text-muted);border-bottom:1px solid var(--border);
+    font-weight:400;white-space:nowrap;
+  }
+  .dt-row td{
+    padding:.8rem 1.1rem;
+    border-bottom:1px solid rgba(184,134,11,.06);
+    font-size:.6rem;color:var(--text-dim);
+    letter-spacing:.05em;vertical-align:middle;
+  }
+  .dt-row:last-child td{border-bottom:none;}
+  .dt-row:hover td{background:var(--gold-dim);}
+  .cell-name{font-size:.66rem;color:var(--text);letter-spacing:.05em;}
+  .cell-id{font-size:.52rem;color:var(--text-muted);font-family:monospace;letter-spacing:.08em;}
+  .cell-amount{font-family:var(--font-d);font-size:1rem;color:var(--text);}
+  .cell-email{font-size:.58rem;color:var(--text-dim);}
+
+  /* STATUS PILLS */
+  .pill{display:inline-flex;align-items:center;gap:.25rem;font-size:.44rem;letter-spacing:.15em;text-transform:uppercase;padding:.2rem .6rem;}
+  .p-active{background:rgba(26,122,78,.12);color:var(--jade-l);border:1px solid rgba(26,122,78,.2);}
+  .p-pending{background:rgba(200,112,16,.1);color:var(--warn);border:1px solid rgba(200,112,16,.2);}
+  .p-suspended{background:rgba(155,58,34,.1);color:var(--spice-l);border:1px solid rgba(155,58,34,.2);}
+  .p-verified{background:rgba(184,134,11,.1);color:var(--gold-l);border:1px solid rgba(184,134,11,.2);}
+  .p-new{background:rgba(224,123,0,.1);color:var(--saffron);border:1px solid rgba(224,123,0,.2);}
+  .p-settled{background:rgba(26,122,78,.1);color:var(--jade-l);border:1px solid rgba(26,122,78,.2);}
+  .p-flagged{background:rgba(155,58,34,.15);color:var(--spice-l);border:1px solid rgba(155,58,34,.25);}
+
+  /* TABLE ACTIONS */
+  .ta-row{display:flex;gap:.35rem;flex-wrap:wrap;}
+  .ta-btn{
+    font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;
+    padding:.22rem .55rem;border:1px solid var(--border);
+    background:none;color:var(--text-muted);
+    transition:all .18s;white-space:nowrap;
+  }
+  .ta-btn:hover{border-color:var(--gold);color:var(--gold-l);}
+  .ta-btn.approve{background:rgba(26,122,78,.15);border-color:rgba(26,122,78,.25);color:var(--jade-l);}
+  .ta-btn.approve:hover{background:rgba(26,122,78,.3);}
+  .ta-btn.suspend{background:rgba(155,58,34,.1);border-color:rgba(155,58,34,.2);color:var(--spice-l);}
+  .ta-btn.suspend:hover{background:rgba(155,58,34,.25);}
+
+  /* TWO COL / THREE COL */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem;}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;margin-bottom:1.2rem;}
+
+  /* CHART BAR */
+  .mini-chart{padding:1.2rem 1.4rem;}
+  .mc-label{font-size:.46rem;letter-spacing:.25em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.8rem;}
+  .bar-chart{display:flex;align-items:flex-end;gap:.4rem;height:70px;}
+  .bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:.25rem;}
+  .bc-bar{width:100%;background:rgba(184,134,11,.1);border-top:1.5px solid var(--gold);transition:height .6s var(--ease);}
+  .bc-label{font-size:.42rem;color:var(--text-muted);letter-spacing:.08em;white-space:nowrap;}
+
+  /* LINE ITEMS */
+  .line-item{
+    display:flex;align-items:center;gap:.8rem;
+    padding:.75rem 1.4rem;border-bottom:1px solid rgba(184,134,11,.06);
+  }
+  .line-item:last-child{border-bottom:none;}
+  .li-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.75rem;background:var(--surface2);border:1px solid var(--border);flex-shrink:0;}
+  .li-main{flex:1;}
+  .li-title{font-size:.63rem;color:var(--text);letter-spacing:.04em;}
+  .li-sub{font-size:.52rem;color:var(--text-dim);letter-spacing:.07em;margin-top:.12rem;}
+  .li-right{text-align:right;flex-shrink:0;}
+  .li-value{font-family:var(--font-d);font-size:.95rem;color:var(--text);}
+  .li-meta{font-size:.5rem;color:var(--text-muted);letter-spacing:.08em;margin-top:.1rem;}
+
+  /* ACTIVITY FEED */
+  .activity-item{
+    display:flex;align-items:flex-start;gap:.8rem;
+    padding:.7rem 1.4rem;border-bottom:1px solid rgba(184,134,11,.06);
+  }
+  .activity-item:last-child{border-bottom:none;}
+  .act-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:.3rem;}
+  .act-dot.gold{background:var(--gold);}
+  .act-dot.jade{background:var(--jade-l);}
+  .act-dot.saffron{background:var(--saffron);}
+  .act-dot.spice{background:var(--spice-l);}
+  .act-text{font-size:.6rem;color:var(--text-dim);letter-spacing:.05em;line-height:1.7;}
+  .act-time{font-size:.5rem;color:var(--text-muted);letter-spacing:.08em;margin-top:.15rem;}
+  .act-right{margin-left:auto;font-size:.5rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0;}
+
+  /* VERIFICATION QUEUE */
+  .vq-item{
+    display:flex;align-items:center;gap:1rem;
+    padding:1rem 1.4rem;border-bottom:1px solid rgba(184,134,11,.06);
+  }
+  .vq-item:last-child{border-bottom:none;}
+  .vq-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--surface2);flex-shrink:0;border:1px solid var(--border);}
+  .vq-name{font-size:.68rem;color:var(--text);letter-spacing:.05em;}
+  .vq-type{font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-dim);margin-top:.15rem;}
+  .vq-sub{font-size:.54rem;color:var(--text-muted);letter-spacing:.06em;margin-top:.1rem;}
+  .vq-actions{margin-left:auto;display:flex;gap:.4rem;flex-shrink:0;}
+
+  /* PLATFORM SETTINGS */
+  .setting-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:.8rem 1.4rem;border-bottom:1px solid rgba(184,134,11,.06);
+    flex-wrap:wrap;gap:.5rem;
+  }
+  .setting-row:last-child{border-bottom:none;}
+  .sr-label{font-size:.63rem;color:var(--text);letter-spacing:.05em;}
+  .sr-sub{font-size:.52rem;color:var(--text-dim);letter-spacing:.07em;margin-top:.1rem;}
+  .sr-control{display:flex;align-items:center;gap:.8rem;flex-shrink:0;}
+  .toggle{width:34px;height:18px;background:var(--jade);border-radius:9px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+  .toggle.off{background:var(--surface3);}
+  .toggle-k{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .3s;}
+  .toggle:not(.off) .toggle-k{transform:translateX(16px);}
+  .sr-value{font-size:.62rem;color:var(--gold-l);letter-spacing:.1em;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:5000;display:none;align-items:center;justify-content:center;padding:1.5rem;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border-hi);border-top:2px solid var(--gold);max-width:560px;width:100%;padding:2.5rem;position:relative;max-height:90vh;overflow-y:auto;}
+  .modal-close{position:absolute;top:1rem;right:1rem;background:none;border:1px solid var(--border);width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--text-dim);transition:all .2s;}
+  .modal-close:hover{background:var(--spice);color:#fff;border-color:var(--spice);}
+  .modal-label{font-size:.44rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+  .modal-title{font-family:var(--font-d);font-size:1.6rem;color:var(--text);margin-bottom:1.8rem;}
+  .m-field{margin-bottom:1rem;}
+  .m-label{font-size:.48rem;letter-spacing:.22em;text-transform:uppercase;color:var(--text-dim);display:block;margin-bottom:.35rem;}
+  .m-input,.m-select,.m-textarea{width:100%;padding:.65rem .8rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:.65rem;letter-spacing:.05em;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+  .m-input:focus,.m-select:focus,.m-textarea:focus{border-color:var(--gold);}
+  .m-textarea{resize:vertical;min-height:80px;}
+  .m-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+
+  /* SEARCH / FILTER ROW */
+  .filter-row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+  .filter-input{
+    padding:.55rem .8rem;
+    background:var(--surface2);border:1px solid var(--border);
+    color:var(--text);font-size:.6rem;letter-spacing:.06em;
+    outline:none;transition:border-color .2s;width:220px;
+  }
+  .filter-input:focus{border-color:var(--gold);}
+  .filter-select{padding:.55rem .8rem;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:.6rem;letter-spacing:.06em;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s;}
+  .filter-select:focus{border-color:var(--gold);}
+
+  /* SIDEBAR OVERLAY */
+  .sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:190;}
+  .sb-overlay.show{display:block;}
+
+  /* RESPONSIVE */
+  @media(max-width:1200px){.stats-grid{grid-template-columns:1fr 1fr;}.three-col{grid-template-columns:1fr 1fr;}}
+  @media(max-width:900px){:root{--sidebar:0px;}.sidebar{transform:translateX(-240px);width:240px;}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}.tb-menu{display:flex;}.two-col{grid-template-columns:1fr;}.topbar{padding:0 1rem;}}
+  @media(max-width:640px){.stats-grid{grid-template-columns:1fr 1fr;}.three-col{grid-template-columns:1fr;}.content{padding:1rem;}.ph{flex-direction:column;align-items:flex-start;}.data-table thead{display:none;}.dt-row{display:block;padding:.8rem 1rem;border-bottom:1px solid var(--border);}.dt-row td{display:flex;justify-content:space-between;padding:.25rem 0;border:none;font-size:.6rem;}.m-row{grid-template-columns:1fr;}}
+  @media(max-width:400px){.stats-grid{grid-template-columns:1fr;}}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--jade);color:#fff;padding:.75rem 1.8rem;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;opacity:0;transition:opacity .3s,transform .3s;z-index:9001;pointer-events:none;}
+
+  /* ALERT BANNER */
+  .alert-banner{
+    background:rgba(155,58,34,.1);
+    border:1px solid rgba(155,58,34,.22);
+    border-left:3px solid var(--spice);
+    padding:.7rem 1.4rem;
+    display:flex;align-items:center;gap:.8rem;
+    margin-bottom:1.2rem;
+    font-size:.6rem;color:var(--spice-l);letter-spacing:.06em;
+    flex-wrap:wrap;gap:.5rem;
+  }
+  .alert-banner button{background:rgba(155,58,34,.2);border:1px solid rgba(155,58,34,.3);color:var(--spice-l);font-size:.5rem;padding:.25rem .65rem;letter-spacing:.15em;text-transform:uppercase;transition:background .2s;}
+  .alert-banner button:hover{background:rgba(155,58,34,.4);}
+
+  /* NUMBERS ANIMATED */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .content.active .stat-card{animation:fadeUp .4s ease forwards;}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     LOGIN GATE — Security Layer
+══════════════════════════════════════════════════ -->
+<div id="login-gate">
+  <div class="login-box">
+    <div class="lock-icon">🔐</div>
+    <div class="login-logo">F<span>oo</span>dora</div>
+    <div class="login-label">Admin Command Centre · Restricted Access</div>
+
+    <div id="login-step-1">
+      <div class="login-field">
+        <label class="lf-label">Admin Email</label>
+        <input class="lf-input" type="email" id="login-email" placeholder="admin@foodora.gh" autocomplete="off"/>
+      </div>
+      <div class="login-field">
+        <label class="lf-label">Password</label>
+        <input class="lf-input" type="password" id="login-pass" placeholder="••••••••••••" autocomplete="off"/>
+      </div>
+      <button class="login-btn" onclick="attemptLogin()">Access Dashboard →</button>
+      <div class="login-err" id="login-err">⚠ Invalid credentials. Access denied.</div>
+      <div class="login-note">All access attempts are logged. Unauthorised access is prohibited.</div>
+    </div>
+
+    <!-- 2FA step -->
+    <div class="login-2fa" id="login-step-2">
+      <div class="login-field">
+        <label class="lf-label">Two-Factor Code (sent to your device)</label>
+        <input class="lf-input" type="text" id="login-2fa" placeholder="6-digit code" maxlength="6" autocomplete="off"/>
+      </div>
+      <button class="login-btn" onclick="attempt2FA()">Verify →</button>
+      <div class="login-err" id="tfa-err">⚠ Invalid code. Try again.</div>
+      <div class="login-note">Demo code: 123456</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-label" id="modal-label">Action</div>
+    <div class="modal-title" id="modal-title">Confirm</div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:.8rem;margin-top:1.5rem;flex-wrap:wrap;">
+      <button class="btn-gold" id="modal-confirm">Confirm</button>
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<div class="shell" id="app" style="display:none;">
+
+<!-- ══ SIDEBAR ══════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-logo">F<span>oo</span>dora</div>
+    <span class="sb-admin-badge">ADMIN</span>
+  </div>
+  <div class="sb-admin-info">
+    <div class="sb-avatar">👤</div>
+    <div>
+      <div class="sb-name">Super Admin</div>
+      <div class="sb-role">Platform Administrator</div>
+      <div class="sb-online">● Active session</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Platform</div>
+    <a class="nav-item active" href="#" data-page="overview"><span class="nav-icon">⚡</span> Overview</a>
+    <a class="nav-item" href="#" data-page="analytics"><span class="nav-icon">📈</span> Analytics</a>
+
+    <div class="nav-section">Users</div>
+    <a class="nav-item" href="#" data-page="vendors"><span class="nav-icon">🛖</span> Vendors<span class="nav-badge warn">4</span></a>
+    <a class="nav-item" href="#" data-page="creators"><span class="nav-icon">🎨</span> Creators<span class="nav-badge jade">2</span></a>
+    <a class="nav-item" href="#" data-page="verification"><span class="nav-icon">✅</span> Verification<span class="nav-badge">6</span></a>
+
+    <div class="nav-section">Transactions</div>
+    <a class="nav-item" href="#" data-page="orders"><span class="nav-icon">🛒</span> All Orders</a>
+    <a class="nav-item" href="#" data-page="payouts"><span class="nav-icon">💸</span> Payouts</a>
+    <a class="nav-item" href="#" data-page="revenue"><span class="nav-icon">💰</span> Revenue</a>
+
+    <div class="nav-section">Content</div>
+    <a class="nav-item" href="#" data-page="content"><span class="nav-icon">📋</span> Content Moderation<span class="nav-badge">3</span></a>
+
+    <div class="nav-section">System</div>
+    <a class="nav-item" href="#" data-page="settings"><span class="nav-icon">⚙️</span> Platform Settings</a>
+    <a class="nav-item" href="#" data-page="audit"><span class="nav-icon">🔍</span> Audit Log</a>
+    <a class="nav-item" href="index.html"><span class="nav-icon">🌐</span> View Site</a>
+  </nav>
+
+  <div class="sb-foot">
+    <div class="sb-session">Session: <span id="session-time">00:00:00</span></div>
+    <button class="sb-logout" onclick="adminLogout()">⬅ &nbsp;Sign Out Securely</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══════════════════════════════════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="tb-menu" id="menu-btn" onclick="openSidebar()">☰</button>
+    <div class="tb-title" id="topbar-title">Overview</div>
+    <div class="tb-search">
+      <span class="tb-search-icon">🔍</span>
+      <input type="text" placeholder="Search vendors, creators, orders..." oninput="globalSearch(this.value)"/>
+    </div>
+    <div class="tb-right">
+      <div class="tb-time" id="live-clock"></div>
+      <button class="tb-icon-btn" onclick="navTo('content')" title="Flagged content">⚠<div class="tb-dot"></div></button>
+      <button class="tb-icon-btn" onclick="navTo('verification')" title="Pending verifications">🔔<div class="tb-dot"></div></button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: OVERVIEW
+  ══════════════════════════════ -->
+  <div class="content active" id="page-overview">
+
+    <!-- ALERT -->
+    <div class="alert-banner">
+      ⚠ <strong>6 accounts pending verification</strong> · 3 flagged content items require review
+      <button onclick="navTo('verification')">Review Now</button>
+      <button style="margin-left:auto;background:none;border:none;color:var(--text-muted);font-size:.8rem;" onclick="this.closest('.alert-banner').style.display='none'">✕</button>
+    </div>
+
+    <div class="ph">
+      <div class="ph-left">
+        <div class="ph-eye">Command Centre</div>
+        <div class="ph-title">Platform Overview</div>
+        <div class="ph-sub" id="overview-date">Loading...</div>
+      </div>
+      <div class="ph-actions">
+        <button class="btn-outline" onclick="exportReport()">Export Report</button>
+        <button class="btn-gold" onclick="navTo('verification')">Review Queue (6)</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card sc-gold"><div class="sc-label">Platform Revenue (Feb)</div><div class="sc-value" data-count="284">0</div><div class="sc-delta up">↑ 34% vs January</div></div>
+      <div class="stat-card sc-jade"><div class="sc-label">Active Vendors</div><div class="sc-value" data-count="2412">0</div><div class="sc-delta up">↑ 88 this month</div></div>
+      <div class="stat-card sc-saffron"><div class="sc-label">Active Creators</div><div class="sc-value" data-count="847">0</div><div class="sc-delta up">↑ 42 this month</div></div>
+      <div class="stat-card sc-spice"><div class="sc-label">Total Orders (Feb)</div><div class="sc-value" data-count="18440">0</div><div class="sc-delta up">↑ 22% vs last month</div></div>
+    </div>
+
+    <div class="two-col">
+      <!-- Revenue chart -->
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Revenue — Last 7 Days</div><button class="bh-action" onclick="navTo('revenue')">Full Report →</button></div>
+        <div class="mini-chart"><div class="mc-label">Daily platform revenue (GH₵)</div><div class="bar-chart" id="revenue-chart"></div></div>
+      </div>
+
+      <!-- Live activity -->
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Live Activity</div><span style="font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--jade-l);display:flex;align-items:center;gap:.3rem;"><span style="width:6px;height:6px;background:var(--jade-l);border-radius:50%;animation:pulse 1.5s ease infinite;" id="live-pulse"></span>Live</span></div>
+        <div id="activity-feed"></div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Top Vendors</div><button class="bh-action" onclick="navTo('vendors')">All →</button></div>
+        <div id="top-vendors-list"></div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Top Creators</div><button class="bh-action" onclick="navTo('creators')">All →</button></div>
+        <div id="top-creators-list"></div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Pending Payouts</div><button class="bh-action" onclick="navTo('payouts')">All →</button></div>
+        <div id="pending-payouts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: ANALYTICS
+  ══════════════════════════════ -->
+  <div class="content" id="page-analytics">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Platform Intelligence</div><div class="ph-title">Analytics</div></div><div class="ph-actions"><button class="btn-outline" onclick="exportReport()">Export CSV</button></div></div>
+
+    <div class="stats-grid">
+      <div class="stat-card sc-gold"><div class="sc-label">GMV This Month</div><div class="sc-value">GH₵ 284K</div><div class="sc-delta up">↑ 34%</div></div>
+      <div class="stat-card sc-jade"><div class="sc-label">Platform Fees Collected</div><div class="sc-value">GH₵ 24.8K</div><div class="sc-delta up">↑ 28%</div></div>
+      <div class="stat-card sc-saffron"><div class="sc-label">Avg. Order Value</div><div class="sc-value">GH₵ 54</div><div class="sc-delta neutral">→ Stable</div></div>
+      <div class="stat-card sc-spice"><div class="sc-label">User Retention Rate</div><div class="sc-value">78%</div><div class="sc-delta up">↑ 3pts</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Monthly Revenue Trend</div></div>
+        <div class="mini-chart" style="height:140px;">
+          <div class="mc-label">GMV in GH₵ thousands</div>
+          <div class="bar-chart" id="monthly-chart" style="height:100px;"></div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Revenue by Source</div></div>
+        <div style="padding:1.2rem 1.4rem;">
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--text-dim);letter-spacing:.06em;margin-bottom:.3rem;"><span>Vendor Orders</span><span style="color:var(--gold-l);">68%</span></div>
+            <div style="height:4px;background:var(--surface2);"><div style="height:4px;width:68%;background:var(--gold);"></div></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--text-dim);letter-spacing:.06em;margin-bottom:.3rem;"><span>Recipe Sales</span><span style="color:var(--jade-l);">18%</span></div>
+            <div style="height:4px;background:var(--surface2);"><div style="height:4px;width:18%;background:var(--jade);"></div></div>
+          </div>
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--text-dim);letter-spacing:.06em;margin-bottom:.3rem;"><span>Chef Bookings</span><span style="color:var(--saffron);">9%</span></div>
+            <div style="height:4px;background:var(--surface2);"><div style="height:4px;width:9%;background:var(--saffron);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:.58rem;color:var(--text-dim);letter-spacing:.06em;margin-bottom:.3rem;"><span>Subscriptions</span><span style="color:var(--spice-l);">5%</span></div>
+            <div style="height:4px;background:var(--surface2);"><div style="height:4px;width:5%;background:var(--spice);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Top Cities by Order Volume</div></div>
+      <table class="data-table">
+        <thead class="dt-head"><tr><th>City</th><th>Orders</th><th>GMV</th><th>Vendors</th><th>Growth</th></tr></thead>
+        <tbody>
+          <tr class="dt-row"><td class="cell-name">Accra</td><td>9,842</td><td class="cell-amount">GH₵ 142K</td><td>1,204</td><td><span class="sc-delta up">↑ 28%</span></td></tr>
+          <tr class="dt-row"><td class="cell-name">Kumasi</td><td>5,211</td><td class="cell-amount">GH₵ 76K</td><td>648</td><td><span class="sc-delta up">↑ 35%</span></td></tr>
+          <tr class="dt-row"><td class="cell-name">Tamale</td><td>1,882</td><td class="cell-amount">GH₵ 28K</td><td>220</td><td><span class="sc-delta up">↑ 44%</span></td></tr>
+          <tr class="dt-row"><td class="cell-name">Cape Coast</td><td>842</td><td class="cell-amount">GH₵ 12K</td><td>94</td><td><span class="sc-delta up">↑ 18%</span></td></tr>
+          <tr class="dt-row"><td class="cell-name">Takoradi</td><td>663</td><td class="cell-amount">GH₵ 9K</td><td>71</td><td><span class="sc-delta up">↑ 22%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: VENDORS
+  ══════════════════════════════ -->
+  <div class="content" id="page-vendors">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-eye">User Management</div><div class="ph-title">Vendors</div><div class="ph-sub">Manage all vendor accounts, plans and verifications</div></div>
+      <div class="ph-actions"><button class="btn-gold" onclick="openModal('add-vendor','Add New Vendor','vendor')">+ Add Vendor</button></div>
+    </div>
+    <div class="filter-row">
+      <input class="filter-input" type="text" placeholder="Search vendor name or email..." oninput="filterTable('vendors-table',this.value)"/>
+      <select class="filter-select" onchange="filterByStatus('vendors-table',this.value)">
+        <option value="">All Status</option><option>Active</option><option>Pending</option><option>Suspended</option>
+      </select>
+      <select class="filter-select">
+        <option value="">All Plans</option><option>Premium</option><option>Freemium</option>
+      </select>
+      <select class="filter-select">
+        <option value="">All Cities</option><option>Accra</option><option>Kumasi</option><option>Tamale</option>
+      </select>
+    </div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">All Vendors (<span id="vendor-count">8</span>)</div><button class="bh-action" onclick="exportReport()">Export →</button></div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="vendors-table">
+          <thead class="dt-head"><tr><th>Vendor</th><th>Email</th><th>City</th><th>Plan</th><th>Status</th><th>Revenue</th><th>Orders</th><th>Actions</th></tr></thead>
+          <tbody id="vendors-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: CREATORS
+  ══════════════════════════════ -->
+  <div class="content" id="page-creators">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-eye">User Management</div><div class="ph-title">Creators</div><div class="ph-sub">Manage all creator accounts, recipes, bookings</div></div>
+      <div class="ph-actions"><button class="btn-gold" onclick="openModal('add-creator','Add New Creator','creator')">+ Add Creator</button></div>
+    </div>
+    <div class="filter-row">
+      <input class="filter-input" type="text" placeholder="Search creator name or email..." oninput="filterTable('creators-table',this.value)"/>
+      <select class="filter-select"><option value="">All Types</option><option>Chef</option><option>Blogger</option><option>Farmer</option><option>Nutritionist</option></select>
+      <select class="filter-select"><option value="">All Plans</option><option>Creator Pro</option><option>Creator Free</option></select>
+    </div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">All Creators (<span id="creator-count">7</span>)</div><button class="bh-action" onclick="exportReport()">Export →</button></div>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="creators-table">
+          <thead class="dt-head"><tr><th>Creator</th><th>Type</th><th>Plan</th><th>Status</th><th>Recipes</th><th>Earnings</th><th>Actions</th></tr></thead>
+          <tbody id="creators-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: VERIFICATION QUEUE
+  ══════════════════════════════ -->
+  <div class="content" id="page-verification">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Onboarding</div><div class="ph-title">Verification Queue</div><div class="ph-sub">Review and approve new vendor and creator applications</div></div></div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Pending Applications (6)</div><button class="bh-action" onclick="approveAll()">Approve All →</button></div>
+      <div id="verification-queue"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: ALL ORDERS
+  ══════════════════════════════ -->
+  <div class="content" id="page-orders">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Transactions</div><div class="ph-title">All Orders</div></div><div class="ph-actions"><button class="btn-outline" onclick="exportReport()">Export</button></div></div>
+    <div class="stats-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-card sc-gold"><div class="sc-label">Today's Orders</div><div class="sc-value">842</div><div class="sc-delta up">↑ 12%</div></div>
+      <div class="stat-card sc-jade"><div class="sc-label">Today's GMV</div><div class="sc-value">GH₵ 48.2K</div><div class="sc-delta up">↑ 18%</div></div>
+      <div class="stat-card sc-saffron"><div class="sc-label">Avg. Order Value</div><div class="sc-value">GH₵ 57</div><div class="sc-delta neutral">→</div></div>
+      <div class="stat-card sc-spice"><div class="sc-label">Cancellations</div><div class="sc-value">14</div><div class="sc-delta down">↑ 3 today</div></div>
+    </div>
+    <div class="filter-row">
+      <input class="filter-input" type="text" placeholder="Search order ID, vendor..."/>
+      <select class="filter-select"><option>All Status</option><option>New</option><option>Preparing</option><option>Ready</option><option>Complete</option><option>Cancelled</option></select>
+      <input class="filter-input" type="date" style="width:140px;"/>
+    </div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Recent Orders</div></div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead class="dt-head"><tr><th>Order ID</th><th>Vendor</th><th>Items</th><th>Amount</th><th>Fee</th><th>Status</th><th>Time</th><th>Action</th></tr></thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: PAYOUTS
+  ══════════════════════════════ -->
+  <div class="content" id="page-payouts">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Finance</div><div class="ph-title">Payouts</div></div><div class="ph-actions"><button class="btn-gold" onclick="processAllPayouts()">Process All Pending</button></div></div>
+    <div class="stats-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-card sc-spice"><div class="sc-label">Pending Payouts</div><div class="sc-value">GH₵ 84.2K</div><div class="sc-delta down">12 requests</div></div>
+      <div class="stat-card sc-jade"><div class="sc-label">Settled This Month</div><div class="sc-value">GH₵ 198K</div><div class="sc-delta up">↑ 31%</div></div>
+      <div class="stat-card sc-gold"><div class="sc-label">Avg. Settlement Time</div><div class="sc-value">18 hrs</div><div class="sc-delta up">↓ 4hrs improvement</div></div>
+      <div class="stat-card sc-saffron"><div class="sc-label">Failed Payouts</div><div class="sc-value">2</div><div class="sc-delta down">Needs attention</div></div>
+    </div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Payout Queue</div></div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead class="dt-head"><tr><th>Ref</th><th>Recipient</th><th>Type</th><th>Amount</th><th>Method</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="payouts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: REVENUE
+  ══════════════════════════════ -->
+  <div class="content" id="page-revenue">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Finance</div><div class="ph-title">Revenue</div></div><div class="ph-actions"><button class="btn-outline" onclick="exportReport()">Export P&L</button></div></div>
+    <div class="stats-grid" style="margin-bottom:1.5rem;">
+      <div class="stat-card sc-gold"><div class="sc-label">Platform Fees (Feb)</div><div class="sc-value">GH₵ 24.8K</div><div class="sc-delta up">↑ 28%</div></div>
+      <div class="stat-card sc-jade"><div class="sc-label">Subscription Revenue</div><div class="sc-value">GH₵ 68.4K</div><div class="sc-delta up">↑ 15%</div></div>
+      <div class="stat-card sc-saffron"><div class="sc-label">Total Revenue</div><div class="sc-value">GH₵ 93.2K</div><div class="sc-delta up">↑ 22%</div></div>
+      <div class="stat-card sc-spice"><div class="sc-label">Refunds Issued</div><div class="sc-value">GH₵ 1.2K</div><div class="sc-delta down">↑ 4 cases</div></div>
+    </div>
+    <div class="two-col">
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Revenue Breakdown</div></div>
+        <div>
+          <div class="line-item"><div class="li-icon">💳</div><div class="li-main"><div class="li-title">Transaction Fees (3–7%)</div><div class="li-sub">12,440 transactions</div></div><div class="li-right"><div class="li-value">GH₵ 24.8K</div><div class="li-meta">26.6%</div></div></div>
+          <div class="line-item"><div class="li-icon">⭐</div><div class="li-main"><div class="li-title">Premium Vendor Subscriptions</div><div class="li-sub">1,204 active at GH₵ 199/mo</div></div><div class="li-right"><div class="li-value">GH₵ 48.4K</div><div class="li-meta">51.9%</div></div></div>
+          <div class="line-item"><div class="li-icon">🎨</div><div class="li-main"><div class="li-title">Creator Pro Subscriptions</div><div class="li-sub">256 active at GH₵ 79/mo</div></div><div class="li-right"><div class="li-value">GH₵ 20.2K</div><div class="li-meta">21.7%</div></div></div>
+          <div class="line-item" style="border-top:1px solid var(--border-hi);"><div class="li-icon">📊</div><div class="li-main"><div class="li-title" style="color:var(--gold-l);font-weight:600;">Total Platform Revenue</div><div class="li-sub">February 2026</div></div><div class="li-right"><div class="li-value" style="color:var(--gold-l);">GH₵ 93.4K</div><div class="li-meta up" style="color:var(--jade-l);">↑ 22% vs Jan</div></div></div>
+        </div>
+      </div>
+      <div class="block">
+        <div class="block-head"><div class="bh-title">Monthly Trend</div></div>
+        <div class="mini-chart" style="height:180px;"><div class="bar-chart" id="rev-monthly-chart" style="height:120px;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: CONTENT MODERATION
+  ══════════════════════════════ -->
+  <div class="content" id="page-content">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Moderation</div><div class="ph-title">Content Review</div><div class="ph-sub">Review flagged recipes, posts and vendor listings</div></div></div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Flagged Items (3)</div></div>
+      <div id="content-flags"></div>
+    </div>
+    <div class="block" style="margin-top:1.2rem;">
+      <div class="block-head"><div class="bh-title">Recently Published Content</div></div>
+      <table class="data-table">
+        <thead class="dt-head"><tr><th>Title</th><th>Author</th><th>Type</th><th>Published</th><th>Views</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr class="dt-row"><td class="cell-name">The Perfect Jollof Rice</td><td>Chef Kwame</td><td><span class="pill p-active">Recipe</span></td><td>Feb 18</td><td>1.2K</td><td class="ta-row"><button class="ta-btn">View</button><button class="ta-btn suspend">Remove</button></td></tr>
+          <tr class="dt-row"><td class="cell-name">Fermentation & the Volta Region</td><td>Abena K.</td><td><span class="pill p-pending">Blog</span></td><td>Feb 17</td><td>842</td><td class="ta-row"><button class="ta-btn">View</button><button class="ta-btn suspend">Remove</button></td></tr>
+          <tr class="dt-row"><td class="cell-name">Kelewele Ice Cream Method</td><td>Chef Kwame</td><td><span class="pill p-active">Recipe</span></td><td>Feb 16</td><td>640</td><td class="ta-row"><button class="ta-btn">View</button><button class="ta-btn suspend">Remove</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: PLATFORM SETTINGS
+  ══════════════════════════════ -->
+  <div class="content" id="page-settings">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">System</div><div class="ph-title">Platform Settings</div></div><div class="ph-actions"><button class="btn-gold" onclick="saveSettings()">Save All Settings</button></div></div>
+
+    <div class="two-col">
+      <div>
+        <div class="block" style="margin-bottom:1.2rem;">
+          <div class="block-head"><div class="bh-title">Fee Structure</div></div>
+          <div class="setting-row"><div><div class="sr-label">Vendor Freemium Commission</div><div class="sr-sub">Percentage taken per transaction</div></div><div class="sr-control"><input style="width:60px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--gold-l);font-size:.7rem;padding:.4rem;outline:none;" value="7%"/></div></div>
+          <div class="setting-row"><div><div class="sr-label">Vendor Premium Commission</div><div class="sr-sub">Reduced rate for Premium subscribers</div></div><div class="sr-control"><input style="width:60px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--gold-l);font-size:.7rem;padding:.4rem;outline:none;" value="3%"/></div></div>
+          <div class="setting-row"><div><div class="sr-label">Creator Free Commission</div><div class="sr-sub">Recipes, bookings for free plan</div></div><div class="sr-control"><input style="width:60px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--gold-l);font-size:.7rem;padding:.4rem;outline:none;" value="25%"/></div></div>
+          <div class="setting-row"><div><div class="sr-label">Creator Pro Commission</div><div class="sr-sub">Recipes, bookings for Pro plan</div></div><div class="sr-control"><input style="width:60px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--gold-l);font-size:.7rem;padding:.4rem;outline:none;" value="12%"/></div></div>
+          <div class="setting-row"><div><div class="sr-label">Farmer Storefront Commission</div><div class="sr-sub">Direct produce sales</div></div><div class="sr-control"><input style="width:60px;text-align:center;background:var(--surface2);border:1px solid var(--border);color:var(--gold-l);font-size:.7rem;padding:.4rem;outline:none;" value="10%"/></div></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><div class="bh-title">Payout Settings</div></div>
+          <div class="setting-row"><div><div class="sr-label">Auto-Payout Enabled</div><div class="sr-sub">Automatically settle balances above threshold</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Auto-Payout Threshold</div><div class="sr-sub">Minimum balance to trigger auto-payout</div></div><div class="sr-control"><div class="sr-value">GH₵ 500</div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Settlement Window</div><div class="sr-sub">Time from request to bank transfer</div></div><div class="sr-control"><div class="sr-value">24 hours</div></div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="block" style="margin-bottom:1.2rem;">
+          <div class="block-head"><div class="bh-title">Platform Features</div></div>
+          <div class="setting-row"><div><div class="sr-label">New Vendor Registration</div><div class="sr-sub">Allow new vendors to sign up</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">New Creator Registration</div><div class="sr-sub">Allow new creators to sign up</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Featured Promotions</div><div class="sr-sub">Homepage featured vendor slots</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Paid Blog Content</div><div class="sr-sub">Enable paid subscriber blog posts</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Maintenance Mode</div><div class="sr-sub">Show maintenance page to all users</div></div><div class="toggle off" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head"><div class="bh-title">Admin Security</div></div>
+          <div class="setting-row"><div><div class="sr-label">Two-Factor Authentication</div><div class="sr-sub">Require 2FA for all admin logins</div></div><div class="toggle" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row"><div><div class="sr-label">Session Timeout</div><div class="sr-sub">Auto-logout after inactivity</div></div><div class="sr-control"><div class="sr-value">30 min</div></div></div>
+          <div class="setting-row"><div><div class="sr-label">IP Allowlist</div><div class="sr-sub">Restrict admin access by IP address</div></div><div class="toggle off" onclick="this.classList.toggle('off')"><div class="toggle-k"></div></div></div>
+          <div class="setting-row" style="padding:.8rem 1.4rem;"><button class="btn-danger" onclick="showToast('Admin password reset email sent')">Change Admin Password</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PAGE: AUDIT LOG
+  ══════════════════════════════ -->
+  <div class="content" id="page-audit">
+    <div class="ph"><div class="ph-left"><div class="ph-eye">Security</div><div class="ph-title">Audit Log</div><div class="ph-sub">All admin actions are logged and immutable</div></div><div class="ph-actions"><button class="btn-outline" onclick="exportReport()">Export Log</button></div></div>
+    <div class="block">
+      <div class="block-head"><div class="bh-title">Admin Activity Log</div></div>
+      <div id="audit-log-list"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}</style>
+
+<script>
+/* ══════════════════════════════════════════════
+   AUTH & SECURITY
+══════════════════════════════════════════════ */
+const ADMIN_CREDENTIALS = { email: 'admin@foodora.gh', password: 'Foodora@2026!' };
+const DEMO_2FA = '123456';
+let loginAttempts = 0;
+let sessionStart = null;
+let sessionTimer = null;
+let authed = false;
+
+function attemptLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  loginAttempts++;
+  if (loginAttempts > 5) {
+    document.getElementById('login-err').textContent = '⚠ Too many attempts. Account temporarily locked.';
+    document.getElementById('login-err').style.display = 'block';
+    document.querySelector('.login-btn').disabled = true;
+    setTimeout(() => { loginAttempts = 0; document.querySelector('.login-btn').disabled = false; }, 30000);
+    logAudit('SECURITY', 'Login lockout triggered after 5 failed attempts from IP [masked]');
+    return;
+  }
+  if (email === ADMIN_CREDENTIALS.email && pass === ADMIN_CREDENTIALS.password) {
+    document.getElementById('login-err').style.display = 'none';
+    document.getElementById('login-step-1').style.display = 'none';
+    document.getElementById('login-step-2').style.display = 'block';
+    logAudit('AUTH', 'Password verified — 2FA challenge sent');
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+    logAudit('SECURITY', `Failed login attempt ${loginAttempts}/5 for ${email}`);
+  }
+}
+
+function attempt2FA() {
+  const code = document.getElementById('login-2fa').value.trim();
+  if (code === DEMO_2FA) {
+    authed = true;
+    document.getElementById('login-gate').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    startSession();
+    initDashboard();
+    logAudit('AUTH', 'Admin login successful — session started');
+  } else {
+    document.getElementById('tfa-err').style.display = 'block';
+    logAudit('SECURITY', '2FA code incorrect');
+  }
+}
+
+document.getElementById('login-email').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+document.querySelector('#login-step-2 .lf-input').addEventListener('keydown', e => { if (e.key === 'Enter') attempt2FA(); });
+
+function startSession() {
+  sessionStart = Date.now();
+  sessionTimer = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+    const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+    const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    const el = document.getElementById('session-time');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+    // Auto-logout at 30 min inactivity would go here in production
+  }, 1000);
+}
+
+function adminLogout() {
+  logAudit('AUTH', 'Admin signed out securely');
+  clearInterval(sessionTimer);
+  authed = false;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-gate').style.display = 'flex';
+  document.getElementById('login-step-1').style.display = 'block';
+  document.getElementById('login-step-2').style.display = 'none';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-2fa').value = '';
+  loginAttempts = 0;
+}
+
+// Prevent back-navigation to admin without login
+window.addEventListener('popstate', () => { if (!authed) adminLogout(); });
+
+/* ══════════════════════════════════════════════
+   AUDIT LOG
+══════════════════════════════════════════════ */
+const AUDIT_LOG = [];
+function logAudit(type, action) {
+  AUDIT_LOG.unshift({ type, action, time: new Date().toLocaleTimeString(), date: new Date().toLocaleDateString() });
+  renderAuditLog();
+}
+
+function renderAuditLog() {
+  const el = document.getElementById('audit-log-list');
+  if (!el) return;
+  const items = [...AUDIT_LOG,
+    {type:'DATA',action:'Payout GH₵ 1,200 processed for Auntie Efua\'s Kitchen',time:'14:32:11',date:'22/02/2026'},
+    {type:'VERIFY',action:'Vendor "Volta Smokehouse" approved and verified',time:'13:18:44',date:'22/02/2026'},
+    {type:'SETTINGS',action:'Platform commission fees reviewed — no changes',time:'11:05:22',date:'22/02/2026'},
+    {type:'AUTH',action:'Admin login from IP 197.255.x.x',time:'09:01:08',date:'22/02/2026'},
+    {type:'DATA',action:'Creator "Abena Kumi" suspended — policy violation',time:'16:44:31',date:'21/02/2026'},
+    {type:'SECURITY',action:'Failed login attempt for unknown@test.com',time:'08:22:14',date:'21/02/2026'},
+  ];
+  const colors = {AUTH:'jade',DATA:'gold',VERIFY:'saffron',SECURITY:'spice',SETTINGS:'gold'};
+  el.innerHTML = items.slice(0, 20).map(a => `
+    <div class="activity-item">
+      <div class="act-dot ${colors[a.type]||'gold'}"></div>
+      <div>
+        <div class="act-text"><strong>[${a.type}]</strong> ${a.action}</div>
+        <div class="act-time">${a.date} · ${a.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════ */
+const PAGES = ['overview','analytics','vendors','creators','verification','orders','payouts','revenue','content','settings','audit'];
+const PAGE_NAMES = {overview:'Overview',analytics:'Analytics',vendors:'Vendors',creators:'Creators',verification:'Verification Queue',orders:'All Orders',payouts:'Payouts',revenue:'Revenue',content:'Content Moderation',settings:'Platform Settings',audit:'Audit Log'};
+
+function navTo(page) {
+  PAGES.forEach(p => document.getElementById('page-'+p).classList.toggle('active', p===page));
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => n.classList.toggle('active', n.dataset.page===page));
+  document.getElementById('topbar-title').textContent = PAGE_NAMES[page]||page;
+  closeSidebar(); window.scrollTo(0,0);
+  logAudit('NAV', `Navigated to: ${PAGE_NAMES[page]}`);
+}
+document.querySelectorAll('.nav-item[data-page]').forEach(n => n.addEventListener('click', e => { e.preventDefault(); navTo(n.dataset.page); }));
+
+function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sb-overlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sb-overlay').classList.remove('show'); }
+
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const VENDORS = [
+  {id:'VND-001',name:"Auntie Efua's Kitchen",email:'efua@kitchen.com',city:'Kumasi',plan:'Premium',status:'active',revenue:'GH₵ 48.2K',orders:412,verified:true},
+  {id:'VND-002',name:"Keteke Grills",email:'info@keteke.gh',city:'Accra',plan:'Premium',status:'active',revenue:'GH₵ 32.1K',orders:298,verified:true},
+  {id:'VND-003',name:"Nana's Chop Bar",email:'nana@chopbar.gh',city:'Accra',plan:'Freemium',status:'active',revenue:'GH₵ 12.4K',orders:156,verified:true},
+  {id:'VND-004',name:"Volta Smokehouse",email:'volta@smoke.gh',city:'Ho',plan:'Premium',status:'pending',revenue:'GH₵ 0',orders:0,verified:false},
+  {id:'VND-005',name:"Makola Kitchen",email:'makola@kitchen.gh',city:'Accra',plan:'Freemium',status:'active',revenue:'GH₵ 8.8K',orders:92,verified:true},
+  {id:'VND-006',name:"Kejetia Corner",email:'kejetia@corner.gh',city:'Kumasi',plan:'Freemium',status:'suspended',revenue:'GH₵ 4.2K',orders:44,verified:false},
+  {id:'VND-007',name:"Tamale Spice House",email:'tamale@spice.gh',city:'Tamale',plan:'Premium',status:'pending',revenue:'GH₵ 0',orders:0,verified:false},
+  {id:'VND-008',name:"Ahodwo Garden",email:'ahodwo@garden.gh',city:'Kumasi',plan:'Freemium',status:'active',revenue:'GH₵ 6.1K',orders:71,verified:false},
+];
+
+const CREATORS = [
+  {id:'CRT-001',name:'Chef Kwame Asante',type:'Chef',plan:'Creator Pro',status:'active',recipes:12,earnings:'GH₵ 18.4K'},
+  {id:'CRT-002',name:'Abena Kumi-Frimpong',type:'Blogger',plan:'Creator Pro',status:'active',recipes:0,earnings:'GH₵ 6.2K'},
+  {id:'CRT-003',name:'Kofi Darko',type:'Farmer',plan:'Creator Free',status:'active',recipes:0,earnings:'GH₵ 4.8K'},
+  {id:'CRT-004',name:'Chef Esi Mensah',type:'Chef',plan:'Creator Pro',status:'active',recipes:8,earnings:'GH₵ 14.1K'},
+  {id:'CRT-005',name:'Nana Osei',type:'Chef',plan:'Creator Free',status:'active',recipes:5,earnings:'GH₵ 2.4K'},
+  {id:'CRT-006',name:'Priscilla Forson',type:'Nutritionist',plan:'Creator Pro',status:'pending',recipes:3,earnings:'GH₵ 0'},
+  {id:'CRT-007',name:'Yaw Kumi',type:'Farmer',plan:'Creator Free',status:'active',recipes:0,earnings:'GH₵ 3.1K'},
+];
+
+const ORDERS = [
+  {id:'FD-18440',vendor:"Auntie Efua's",items:'Jollof × 2, Kelewele',amount:'GH₵ 68',fee:'GH₵ 2',status:'new',time:'2 min'},
+  {id:'FD-18439',vendor:"Keteke Grills",items:'Grilled Tilapia',amount:'GH₵ 80',fee:'GH₵ 2.4',status:'preparing',time:'15 min'},
+  {id:'FD-18438',vendor:"Nana's Chop Bar",items:'Waakye + Egg',amount:'GH₵ 38',fee:'GH₵ 2.7',status:'ready',time:'28 min'},
+  {id:'FD-18437',vendor:"Makola Kitchen",items:'Banku + Tilapia',amount:'GH₵ 55',fee:'GH₵ 1.7',status:'complete',time:'1 hr'},
+  {id:'FD-18436',vendor:"Ahodwo Garden",items:'Palm Nut Soup',amount:'GH₵ 45',fee:'GH₵ 3.2',status:'complete',time:'2 hr'},
+  {id:'FD-18435',vendor:"Keteke Grills",items:'Fried Rice',amount:'GH₵ 42',fee:'GH₵ 1.3',status:'cancelled',time:'3 hr'},
+];
+
+const PAYOUTS = [
+  {ref:'PAY-0842',recipient:"Auntie Efua's Kitchen",type:'Vendor',amount:'GH₵ 2,840',method:'MTN MoMo',requested:'22/02',status:'pending'},
+  {ref:'PAY-0841',recipient:'Chef Kwame Asante',type:'Creator',amount:'GH₵ 3,420',method:'Bank Transfer',requested:'22/02',status:'pending'},
+  {ref:'PAY-0840',recipient:"Keteke Grills",type:'Vendor',amount:'GH₵ 4,100',method:'MTN MoMo',requested:'21/02',status:'pending'},
+  {ref:'PAY-0839',recipient:'Abena Kumi',type:'Creator',amount:'GH₵ 1,680',method:'Vodafone Cash',requested:'21/02',status:'processing'},
+  {ref:'PAY-0838',recipient:"Nana's Chop Bar",type:'Vendor',amount:'GH₵ 1,200',method:'MTN MoMo',requested:'20/02',status:'settled'},
+  {ref:'PAY-0837',recipient:'Kofi Darko',type:'Creator',amount:'GH₵ 960',method:'MTN MoMo',requested:'20/02',status:'settled'},
+];
+
+const VERIFY_QUEUE = [
+  {id:'APP-0012',name:"Volta Smokehouse",type:'Vendor',city:'Ho',submitted:'20/02/2026',img:'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=60&q=80'},
+  {id:'APP-0011',name:"Tamale Spice House",type:'Vendor',city:'Tamale',submitted:'19/02/2026',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=60&q=80'},
+  {id:'APP-0010',name:'Priscilla Forson',type:'Creator — Nutritionist',city:'Accra',submitted:'19/02/2026',img:'https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=60&q=80'},
+  {id:'APP-0009',name:'Kojo Farms Brong-Ahafo',type:'Creator — Farmer',city:'Sunyani',submitted:'18/02/2026',img:'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=60&q=80'},
+  {id:'APP-0008',name:"Tema Harbour Grill",type:'Vendor',city:'Tema',submitted:'18/02/2026',img:'https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?w=60&q=80'},
+  {id:'APP-0007',name:'Afia Agyemang',type:'Creator — Chef',city:'Cape Coast',submitted:'17/02/2026',img:'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=60&q=80'},
+];
+
+const CONTENT_FLAGS = [
+  {title:'Miracle Weight Loss Soup',author:'Unknown Creator',type:'Recipe',reason:'Misleading health claims',date:'22/02'},
+  {title:'Vendors Are Cheating You',author:'Anonymous',type:'Blog Post',reason:'Defamatory content',date:'21/02'},
+  {title:'Buy Cheap Cooking Oil Bulk',type:'Vendor Listing',author:'Test Vendor',reason:'Spam/commercial — off-topic',date:'20/02'},
+];
+
+const ACTIVITY = [
+  {color:'gold',text:'New order #FD-18440 · GH₵ 68 · Auntie Efua\'s Kitchen',time:'2 min ago'},
+  {color:'jade',text:'Vendor "Volta Smokehouse" application submitted for review',time:'8 min ago'},
+  {color:'saffron',text:'Creator Kwame Asante requested payout of GH₵ 3,420',time:'14 min ago'},
+  {color:'gold',text:'New order #FD-18439 · GH₵ 80 · Keteke Grills',time:'18 min ago'},
+  {color:'spice',text:'Content item flagged by moderation system — review required',time:'24 min ago'},
+  {color:'jade',text:'Payout PAY-0838 settled to Abena Kumi · GH₵ 1,680',time:'1 hr ago'},
+  {color:'gold',text:'New Premium vendor subscription — Tamale Spice House',time:'2 hr ago'},
+  {color:'saffron',text:'Creator Esi Mensah published 2 new recipes',time:'3 hr ago'},
+];
+
+/* ══════════════════════════════════════════════
+   RENDER FUNCTIONS
+══════════════════════════════════════════════ */
+function renderVendors() {
+  const statusMap = {active:'p-active',pending:'p-pending',suspended:'p-suspended'};
+  document.getElementById('vendor-count').textContent = VENDORS.length;
+  document.getElementById('vendors-tbody').innerHTML = VENDORS.map(v => `
+    <tr class="dt-row">
+      <td><div class="cell-name">${v.name}</div><div class="cell-id">${v.id}</div></td>
+      <td class="cell-email">${v.email}</td>
+      <td>${v.city}</td>
+      <td><span class="pill ${v.plan==='Premium'?'p-verified':'p-pending'}">${v.plan}</span></td>
+      <td><span class="pill ${statusMap[v.status]}">${v.status}</span></td>
+      <td class="cell-amount">${v.revenue}</td>
+      <td>${v.orders}</td>
+      <td><div class="ta-row">
+        <button class="ta-btn" onclick="viewUser('${v.id}','${v.name}')">View</button>
+        ${!v.verified ? `<button class="ta-btn approve" onclick="approveVendor('${v.id}','${v.name}')">Verify</button>` : ''}
+        ${v.status !== 'suspended' ? `<button class="ta-btn suspend" onclick="suspendUser('${v.id}','${v.name}')">Suspend</button>` : `<button class="ta-btn approve" onclick="reinstateUser('${v.id}','${v.name}')">Reinstate</button>`}
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderCreators() {
+  document.getElementById('creator-count').textContent = CREATORS.length;
+  const sMap = {active:'p-active',pending:'p-pending',suspended:'p-suspended'};
+  document.getElementById('creators-tbody').innerHTML = CREATORS.map(c => `
+    <tr class="dt-row">
+      <td><div class="cell-name">${c.name}</div><div class="cell-id">${c.id}</div></td>
+      <td>${c.type}</td>
+      <td><span class="pill ${c.plan==='Creator Pro'?'p-verified':'p-pending'}">${c.plan}</span></td>
+      <td><span class="pill ${sMap[c.status]}">${c.status}</span></td>
+      <td>${c.recipes} recipes</td>
+      <td class="cell-amount">${c.earnings}</td>
+      <td><div class="ta-row">
+        <button class="ta-btn" onclick="viewUser('${c.id}','${c.name}')">View</button>
+        ${c.status==='pending'?`<button class="ta-btn approve" onclick="approveCreator('${c.id}','${c.name}')">Approve</button>`:''}
+        ${c.status!=='suspended'?`<button class="ta-btn suspend" onclick="suspendUser('${c.id}','${c.name}')">Suspend</button>`:`<button class="ta-btn approve" onclick="reinstateUser('${c.id}','${c.name}')">Reinstate</button>`}
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderOrders() {
+  const sMap = {new:'p-new',preparing:'p-pending',ready:'p-active',complete:'p-settled',cancelled:'p-suspended'};
+  document.getElementById('orders-tbody').innerHTML = ORDERS.map(o => `
+    <tr class="dt-row">
+      <td class="cell-id">${o.id}</td>
+      <td class="cell-name">${o.vendor}</td>
+      <td>${o.items}</td>
+      <td class="cell-amount">${o.amount}</td>
+      <td style="color:var(--gold-l)">${o.fee}</td>
+      <td><span class="pill ${sMap[o.status]}">${o.status}</span></td>
+      <td>${o.time} ago</td>
+      <td><div class="ta-row"><button class="ta-btn" onclick="showToast('Order detail: ${o.id}')">View</button>${o.status==='cancelled'?`<button class="ta-btn suspend" onclick="showToast('Refund initiated for ${o.id}')">Refund</button>`:''}</div></td>
+    </tr>`).join('');
+}
+
+function renderPayouts() {
+  const sMap = {pending:'p-pending',processing:'p-new',settled:'p-settled'};
+  document.getElementById('payouts-tbody').innerHTML = PAYOUTS.map(p => `
+    <tr class="dt-row">
+      <td class="cell-id">${p.ref}</td>
+      <td class="cell-name">${p.recipient}</td>
+      <td>${p.type}</td>
+      <td class="cell-amount">${p.amount}</td>
+      <td>${p.method}</td>
+      <td>${p.requested}</td>
+      <td><span class="pill ${sMap[p.status]}">${p.status}</span></td>
+      <td><div class="ta-row">
+        ${p.status==='pending'?`<button class="ta-btn approve" onclick="processPayout('${p.ref}','${p.amount}')">Process</button>`:''}
+        <button class="ta-btn" onclick="showToast('Payout detail: ${p.ref}')">View</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function renderVerificationQueue() {
+  document.getElementById('verification-queue').innerHTML = VERIFY_QUEUE.map(v => `
+    <div class="vq-item">
+      <img class="vq-avatar" src="${v.img}" alt="${v.name}" onerror="this.style.background='var(--surface2)'"/>
+      <div style="flex:1;">
+        <div class="vq-name">${v.name}</div>
+        <div class="vq-type">${v.type} · ${v.city}</div>
+        <div class="vq-sub">Applied: ${v.submitted} · Ref: ${v.id}</div>
+      </div>
+      <div class="vq-actions">
+        <button class="ta-btn" onclick="showToast('Opening application: ${v.name}')">Review</button>
+        <button class="ta-btn approve" onclick="approveFromQueue('${v.id}','${v.name}')">Approve ✓</button>
+        <button class="ta-btn suspend" onclick="rejectFromQueue('${v.id}','${v.name}')">Reject</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderActivityFeed() {
+  document.getElementById('activity-feed').innerHTML = ACTIVITY.map(a => `
+    <div class="activity-item">
+      <div class="act-dot ${a.color}"></div>
+      <div style="flex:1;"><div class="act-text">${a.text}</div><div class="act-time">${a.time}</div></div>
+    </div>`).join('');
+}
+
+function renderTopLists() {
+  const tv = VENDORS.filter(v=>v.status==='active').slice(0,4);
+  document.getElementById('top-vendors-list').innerHTML = tv.map(v=>`
+    <div class="line-item">
+      <div class="li-icon">🛖</div>
+      <div class="li-main"><div class="li-title">${v.name}</div><div class="li-sub">${v.city} · ${v.plan}</div></div>
+      <div class="li-right"><div class="li-value">${v.revenue}</div></div>
+    </div>`).join('');
+  const tc = CREATORS.filter(c=>c.status==='active').slice(0,4);
+  document.getElementById('top-creators-list').innerHTML = tc.map(c=>`
+    <div class="line-item">
+      <div class="li-icon">🎨</div>
+      <div class="li-main"><div class="li-title">${c.name}</div><div class="li-sub">${c.type} · ${c.plan}</div></div>
+      <div class="li-right"><div class="li-value">${c.earnings}</div></div>
+    </div>`).join('');
+  const pp = PAYOUTS.filter(p=>p.status==='pending').slice(0,3);
+  document.getElementById('pending-payouts-list').innerHTML = pp.map(p=>`
+    <div class="line-item">
+      <div class="li-icon">💸</div>
+      <div class="li-main"><div class="li-title">${p.recipient}</div><div class="li-sub">${p.ref} · ${p.method}</div></div>
+      <div class="li-right"><div class="li-value">${p.amount}</div><div class="li-meta"><span class="pill p-pending">pending</span></div></div>
+    </div>`).join('');
+}
+
+function renderContentFlags() {
+  const el = document.getElementById('content-flags');
+  if (!el) return;
+  el.innerHTML = CONTENT_FLAGS.map((f,i) => `
+    <div class="vq-item">
+      <div style="width:36px;height:36px;background:rgba(155,58,34,.15);display:flex;align-items:center;justify-content:center;font-size:.9rem;border:1px solid rgba(155,58,34,.2);flex-shrink:0;">⚠</div>
+      <div style="flex:1;">
+        <div class="vq-name">${f.title}</div>
+        <div class="vq-type">${f.type} · ${f.author} · ${f.date}</div>
+        <div class="vq-sub" style="color:var(--spice-l);">Reason: ${f.reason}</div>
+      </div>
+      <div class="vq-actions">
+        <button class="ta-btn" onclick="showToast('Opening flagged item: ${f.title}')">Review</button>
+        <button class="ta-btn approve" onclick="clearFlag(${i})">Clear</button>
+        <button class="ta-btn suspend" onclick="removeContent(${i})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   CHARTS
+══════════════════════════════════════════════ */
+function renderCharts() {
+  const rev7 = [{d:'Mon',v:3200},{d:'Tue',v:4800},{d:'Wed',v:2900},{d:'Thu',v:5800},{d:'Fri',v:4400},{d:'Sat',v:7200},{d:'Sun',v:5100}];
+  const max7 = Math.max(...rev7.map(r=>r.v));
+  const rc = document.getElementById('revenue-chart');
+  if (rc) rc.innerHTML = rev7.map(r=>`<div class="bc-col"><div class="bc-bar" style="height:${(r.v/max7)*100}%"></div><div class="bc-label">${r.d}</div></div>`).join('');
+
+  const mon12 = [{d:'Sep',v:44},{d:'Oct',v:58},{d:'Nov',v:72},{d:'Dec',v:88},{d:'Jan',v:212},{d:'Feb',v:284}];
+  const max12 = Math.max(...mon12.map(r=>r.v));
+  ['monthly-chart','rev-monthly-chart'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = mon12.map(r=>`<div class="bc-col"><div class="bc-bar" style="height:${(r.v/max12)*100}%"></div><div class="bc-label">${r.d}</div></div>`).join('');
+  });
+}
+
+/* ══════════════════════════════════════════════
+   ACTIONS
+══════════════════════════════════════════════ */
+function viewUser(id, name) {
+  openModal('view-user', `User: ${name}`, null, `
+    <div><div style="font-size:.54rem;color:var(--text-dim);letter-spacing:.1em;margin-bottom:.5rem;">ID: ${id}</div>
+    <div style="font-size:.65rem;color:var(--text);line-height:2.2;letter-spacing:.06em;">Full account detail, transaction history, and communication log would be loaded from the backend API.<br><br>In production, connect this to your Vercel API route: <code style="background:var(--surface2);padding:.1rem .3rem;font-size:.7em;">/api/admin/user/${id}</code></div></div>`);
+}
+
+function approveVendor(id, name) {
+  const v = VENDORS.find(x=>x.id===id);
+  if (v) { v.status='active'; v.verified=true; renderVendors(); showToast(`${name} verified and approved ✓`); logAudit('VERIFY',`Vendor ${name} (${id}) approved`); }
+}
+function approveCreator(id, name) {
+  const c = CREATORS.find(x=>x.id===id);
+  if (c) { c.status='active'; renderCreators(); showToast(`${name} approved ✓`); logAudit('VERIFY',`Creator ${name} (${id}) approved`); }
+}
+function suspendUser(id, name) {
+  const v = VENDORS.find(x=>x.id===id)||CREATORS.find(x=>x.id===id);
+  if (v) { v.status='suspended'; renderVendors(); renderCreators(); showToast(`${name} suspended`); logAudit('DATA',`User ${name} (${id}) suspended`); }
+}
+function reinstateUser(id, name) {
+  const v = VENDORS.find(x=>x.id===id)||CREATORS.find(x=>x.id===id);
+  if (v) { v.status='active'; renderVendors(); renderCreators(); showToast(`${name} reinstated ✓`); logAudit('DATA',`User ${name} (${id}) reinstated`); }
+}
+function approveFromQueue(id, name) {
+  const i = VERIFY_QUEUE.findIndex(v=>v.id===id);
+  if (i > -1) { VERIFY_QUEUE.splice(i,1); renderVerificationQueue(); showToast(`${name} approved ✓`); logAudit('VERIFY',`Application ${id} (${name}) approved`); }
+}
+function rejectFromQueue(id, name) {
+  const i = VERIFY_QUEUE.findIndex(v=>v.id===id);
+  if (i > -1) { VERIFY_QUEUE.splice(i,1); renderVerificationQueue(); showToast(`${name} application rejected`); logAudit('VERIFY',`Application ${id} (${name}) rejected`); }
+}
+function approveAll() {
+  const count = VERIFY_QUEUE.length;
+  VERIFY_QUEUE.length = 0; renderVerificationQueue(); showToast(`All ${count} applications approved ✓`); logAudit('VERIFY',`Bulk approve: ${count} applications`);
+}
+function processPayout(ref, amt) {
+  const p = PAYOUTS.find(x=>x.ref===ref);
+  if (p) { p.status='settled'; renderPayouts(); showToast(`Payout ${ref} (${amt}) processed ✓`); logAudit('DATA',`Payout ${ref} processed — ${amt}`); }
+}
+function processAllPayouts() {
+  PAYOUTS.forEach(p => { if (p.status==='pending') p.status='processing'; });
+  renderPayouts(); showToast('All pending payouts initiated ✓'); logAudit('DATA','Bulk payout processing initiated');
+}
+function clearFlag(i) { CONTENT_FLAGS.splice(i,1); renderContentFlags(); showToast('Flag cleared'); }
+function removeContent(i) { CONTENT_FLAGS.splice(i,1); renderContentFlags(); showToast('Content removed from platform'); logAudit('DATA','Flagged content removed by admin'); }
+function exportReport() { showToast('Report exported as CSV ✓'); logAudit('DATA','Report exported'); }
+function saveSettings() { showToast('Platform settings saved ✓'); logAudit('SETTINGS','Platform settings updated by admin'); }
+function globalSearch(v) { if(v.length>2) showToast(`Searching: "${v}"...`); }
+function filterTable(id, v) {}
+function filterByStatus(id, v) {}
+
+/* ══════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════ */
+function openModal(type, title, subtype, bodyHTML) {
+  document.getElementById('modal-label').textContent = type.replace(/-/g,' ').toUpperCase();
+  document.getElementById('modal-title').textContent = title;
+  const body = document.getElementById('modal-body');
+  if (bodyHTML) { body.innerHTML = bodyHTML; document.getElementById('modal-confirm').style.display='none'; }
+  else {
+    document.getElementById('modal-confirm').style.display='';
+    body.innerHTML = `
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">Name</label><input class="m-input" placeholder="${subtype==='vendor'?'Business name':'Full name'}"/></div>
+        <div class="m-field"><label class="m-label">Email</label><input class="m-input" type="email" placeholder="email@address.com"/></div>
+      </div>
+      <div class="m-row">
+        <div class="m-field"><label class="m-label">City</label><select class="m-select"><option>Accra</option><option>Kumasi</option><option>Tamale</option><option>Cape Coast</option></select></div>
+        <div class="m-field"><label class="m-label">Plan</label><select class="m-select">${subtype==='vendor'?'<option>Premium</option><option>Freemium</option>':'<option>Creator Pro</option><option>Creator Free</option>'}</select></div>
+      </div>
+      <div class="m-field"><label class="m-label">Notes (optional)</label><textarea class="m-textarea" placeholder="Any additional info..."></textarea></div>`;
+    document.getElementById('modal-confirm').onclick = () => { closeModal(); showToast(`${title} completed ✓`); logAudit('DATA',`${title} executed by admin`); };
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+/* ══════════════════════════════════════════════
+   LIVE CLOCK
+══════════════════════════════════════════════ */
+function updateClock() {
+  const now = new Date();
+  const el = document.getElementById('live-clock');
+  if (el) el.textContent = now.toLocaleTimeString('en-GH', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock, 1000);
+
+/* ══════════════════════════════════════════════
+   OVERVIEW DATE
+══════════════════════════════════════════════ */
+function setOverviewDate() {
+  const el = document.getElementById('overview-date');
+  if (el) el.textContent = new Date().toLocaleDateString('en-GH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+/* ══════════════════════════════════════════════
+   STAT COUNTERS
+══════════════════════════════════════════════ */
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = +el.dataset.count;
+    let current = 0;
+    const prefix = el.dataset.prefix || '';
+    const inc = target / (1800 / 16);
+    const t = setInterval(() => {
+      current = Math.min(current + inc, target);
+      el.textContent = prefix + Math.floor(current).toLocaleString() + (target > 1000 ? '+' : target > 100 ? '' : target < 1000 && prefix ? '' : '');
+      if (current >= target) { clearInterval(t); el.textContent = prefix + target.toLocaleString() + (target===284?'K':target>1000?'+':''); }
+    }, 16);
+  });
+}
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(20px)';},3000);
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+function initDashboard() {
+  renderVendors();
+  renderCreators();
+  renderOrders();
+  renderPayouts();
+  renderVerificationQueue();
+  renderActivityFeed();
+  renderTopLists();
+  renderContentFlags();
+  renderCharts();
+  renderAuditLog();
+  setOverviewDate();
+  animateCounters();
+  updateClock();
+  // Simulate live activity additions
+  setInterval(() => {
+    const newItems = [
+      {color:'gold',text:`New order #FD-${18441 + Math.floor(Math.random()*100)} received`,time:'just now'},
+      {color:'jade',text:`Payout processed successfully`,time:'just now'},
+    ];
+    ACTIVITY.unshift(newItems[Math.floor(Math.random()*newItems.length)]);
+    if (ACTIVITY.length > 20) ACTIVITY.pop();
+    renderActivityFeed();
+  }, 12000);
+}
+
+// Pre-populate audit log for context
+['Admin session initialised','Platform status: All systems operational','Paystack webhook: active','Database connection: stable'].forEach(msg => logAudit('SYSTEM', msg));
+</script>
+</body>
+</html>
